@@ -1,0 +1,11 @@
+# One-click deploy on Render (free plan). The Sarvam key is entered in Render's dashboard,
+# never committed. Without it the app still runs in demo mode with browser voices.
+services:
+  - type: web
+    name: sunodekho
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/status
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false

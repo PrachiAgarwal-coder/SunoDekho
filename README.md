@@ -1,58 +1,66 @@
-# SunoDekho
+<p align="center"><img src="docs/screens.png" alt="SunoDekho screens: opening, greeting, wrong buses refused, your bus confirmed, riding stop by stop, caregiver journal" width="100%"></p>
 
-**A voice companion that helps blind and visually impaired commuters catch the right BMTC bus in Bengaluru.**
+# SunoDekho · सुनो देखो
 
-Today a blind commuter at a bus stop asks strangers *"Yeh kaunsi bus hai?"* and hopes someone answers before the bus leaves. SunoDekho ("listen, look") runs on the phone they already own. They tell it where they want to go in Hindi, Kannada, Tamil or English; they don't need to know the bus number. It listens to the stop's announcements, reads the route boards of arriving buses through the camera, and speaks only when two independent signals agree:
+**A voice-first companion that helps blind and low-vision commuters catch the right BMTC bus in Bengaluru, in Hindi, Kannada, Tamil or English.**
 
-> "500-D. 2 o'clock. 10 steps. Front door."
+> "SunoDekho! आपकी बस आ गई है। 500-D, 2 बजे की तरफ़, 10 कदम, आगे का दरवाज़ा।"
 
-On the bus, it tells them before their stop. It never says a bus is "safe to board". The cane and the rider's judgment stay in charge.
+Built for **India Runs on Voice** (Scaler × Wispr Flow), theme *Everyday access for all*.
 
-## Run it (one command)
+| | |
+|---|---|
+| ▶ **Demo video (3 min)** | `DEMO_VIDEO_LINK` |
+| 🌐 **Try it live, no keys needed** | `LIVE_LINK` (open `/?demo=1` for the full bus-stop demo) |
+| 🖥 **Run it yourself** | `docker compose up --build` → http://localhost:3000/?demo=1 |
+
+## The problem
+
+At a Bengaluru bus stop, a blind commuter can't read the lit route board on the front of a bus, and the stop announcement, when there is one, is drowned out by traffic. Today they ask strangers *"Yeh kaunsi bus hai?"* and hope someone answers before the bus leaves. A near-miss like **500-DG** instead of **500-D** takes them across the city.
+
+## What SunoDekho does
+
+1. **One touch anywhere** opens it. It finds the stop from GPS and greets the rider: *"Namaste! Aap Tin Factory stop par hain. Kahan jaana hai?"*
+2. **Say a place, not a bus number.** *"Mujhe Marathahalli jaana hai"* → it finds 500-D from real BMTC data. Hindi, Kannada, Tamil, English and any mix; it answers in whatever language the rider speaks.
+3. **Three senses watch the stop:** the **Ear** hears announcements and conductors, the **Eye** reads each bus's route board and direction through the camera, the **ETA** knows when the bus is due.
+4. **It never guesses.** Similar number, a different bus right after an announcement, the right number going the wrong way, a board it can't read: each is called out and refused. Your bus is confirmed only when **two signals agree**, with one long buzz, a full-screen green alert, a clock direction and a step count.
+5. **On the bus** it follows the real stop list, warns one stop before yours, and says when you've arrived.
+6. **A journal for family:** every step is logged with time and place, and *"Maa ko location bhejo"* sends it on WhatsApp.
+
+It never says a bus is "safe to board". The cane and the rider's judgment stay in charge.
+
+## Try it in 60 seconds (for judges)
+
+Open the live link or `http://localhost:3000/?demo=1` in **Chrome on a laptop**, sound on:
+
+1. Click anywhere. Listen to the greeting.
+2. Type (or say) **"mujhe marathahalli jaana hai"**, then **"haan"**.
+3. Watch the demo stop for 30 seconds: station chime, buses pulling in, conductors shouting. Four wrong buses get refused with reasons; then the screen turns green for your 500-D. The right-hand panel shows the engine's decision every second.
+4. Click **I'm on the bus**, ride to Marathahalli, then open **Journal**.
+
+## Run it
 
 ```bash
 docker compose up --build
 ```
 
-Then open **http://localhost:3000** in Chrome. No `.env` file and no API keys are needed.
+Open **http://localhost:3000**. No `.env` and no keys needed: without keys it uses the browser's speech and voices and the labelled demo stop. Add `SARVAM_API_KEY` to `.env` (copy `.env.example`) for Sarvam's Indian voices, code-mixed speech recognition and natural conversation.
 
-- **http://localhost:3000** is the app: a first-run setup (language, caregiver, live or demo), then three tabs: **Ride**, **Journal** and **Settings**. It installs to a phone's home screen (Add to Home Screen) and opens full screen.
-- **http://localhost:3000/?demo=1** skips setup, starts at the demo stop, and shows the confidence engine's decision every second beside the phone. Use this for judging and for the video.
+### Deploy (free, one click)
+
+The repo includes `render.yaml`. On [Render](https://render.com): **New → Blueprint →** pick this repo → paste the Sarvam key when asked (optional) → **Apply**. Render builds the same Docker image and serves it over HTTPS, so microphone and location work on phones.
 
 ### Two modes, one flow
 
 | | Demo stop | Live stop |
 |---|---|---|
-| Where you are | Tin Factory, a recorded 8:42 am | Your phone's GPS finds the nearest 500-D stop (within 400 m), or say or pick your stop |
-| Ear | The recorded announcement | The microphone, in 6-second clips, transcribed by Sarvam; silent clips are never sent |
-| Eye | Hand-labelled frames (500-DG, wrong direction, unreadable board, then yours) | The rear camera, one frame every 2 s, read by a vision model |
-| ETA | Counts down from 6 minutes | No live BMTC feed exists, so it is never used as a confirming signal; the timetable frequency is shown |
-| Ride | Moves one real stop every 2.5 s | Real GPS, stop by stop; warns one stop before, confirms within 120 m |
+| Where you are | Tin Factory, a recorded morning with sound | Your phone's GPS finds the nearest 500-D stop (within 400 m), or say or pick your stop |
+| Ear | Station announcement and conductors | The microphone, in 6-second clips, transcribed by Sarvam; silent clips are never sent |
+| Eye | Labelled frames: 500-DG, 335-E, wrong direction, glare, then yours | The rear camera, one frame every 2 s, read by a vision model |
+| ETA | Counts down from 6 minutes | No live BMTC feed exists, so it is never used as proof; the timetable frequency is shown |
+| Ride | One real stop every 2.5 s | Real GPS, stop by stop; warns one stop before, confirms within 120 m |
 
-Without a vision key, live mode says so and asks the rider to have someone confirm the board: it never confirms a bus on the Ear alone.
-
-### Journal and caregiver
-
-Every trip is logged on the phone with time and location: waiting, announcements, wrong buses called out, boarding, each ride, arrival. The Journal tab sends today's journal or the current location to the caregiver on WhatsApp, and the rider can say *"Maa ko location bhejo"* at any time. Nothing is stored on a server.
-
-### Try it on your phone
-
-The microphone, camera and location need HTTPS. With the app running on your laptop:
-
-```bash
-ssh -R 80:localhost:3000 nokey@localhost.run
-```
-
-Open the `https://….lhr.life` link it prints on your phone in Chrome (Android) or Safari (iPhone). No account or install needed.
-
-### Try the flow
-
-1. Tap anywhere on the screen and say where you want to go: *"Mujhe Silk Board jaana hai"*. No bus number needed. You can also type it, or use a braille keyboard in the text box. (The demo puts you at the Tin Factory stop; Marathahalli, Silk Board, Bellandur, HSR and the other stops towards Silk Board all work.)
-2. SunoDekho finds the bus: *"Tin Factory से Central Silk Board के लिए 500-D लीजिए। इसका इंतज़ार करूँ?"* Say *"haan"*. If you already know the bus, say it too: *"500D se Silk Board"*.
-3. The stop starts playing: an announcement, then a 500-DG (similar number, not yours), then a 335-E right after your bus was announced (it trusts the camera over the speaker), then a 500-D going the wrong way, then a bus whose board can't be read, then your 500-D. Listen to what SunoDekho says for each.
-4. When it confirms your bus, say *"main bus mein hoon"*. It follows the real 500-D stop list and tells you before Central Silk Board.
-
-Anytime commands: *"phir se bolo"* (repeat), *"meri bus kahan hai"* (ETA), *"abhi kya announce hua"* (replay the announcement), *"ruko"* (pause), *"English mein bolo"* / *"Kannadadalli heli"* / *"Tamizhla pesu"* (switch language). The language button at the top also cycles Hindi, English, Kannada and Tamil.
+Phones start in live mode, laptops at the demo stop. Without a vision key, live mode says so and asks the rider to have someone confirm the board: it never confirms a bus on the Ear alone.
 
 ## A companion, not a form
 
