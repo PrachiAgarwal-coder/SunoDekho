@@ -148,3 +148,34 @@ def test_acknowledgement_is_not_a_failure():
 
     r = TestClient(app).post("/api/understand", json={"text": "ठीक है", "lang": "hi", "expecting": "destination", "origin": "Tin Factory"}).json()
     assert r["intent"] == "ack"
+
+
+def test_companion_actions_are_checked_against_bmtc_data():
+    from backend import companion
+
+    state = {"origin": "Tin Factory", "pending": None}
+    ok = companion.validate({"reply": "Tin Factory se Silk Board ke liye 500-D.", "action": {"type": "set_destination", "destination": "Silk Board"}}, state)
+    assert ok["action"] == {"type": "set_destination", "destination": "Central Silk Board"} and ok["plan"]["route"] == "500-D"
+
+    # A place the model made up, or one 500-D can't reach from here, does nothing.
+    assert companion.validate({"reply": "x", "action": {"type": "set_destination", "destination": "Koramangala"}}, state)["action"]["type"] == "none"
+
+    # It can't confirm a trip nobody suggested.
+    assert companion.validate({"reply": "x", "action": {"type": "confirm_trip"}}, state)["action"]["type"] == "none"
+
+    # It is never allowed to say a bus is safe to board.
+    assert companion.validate({"reply": "Yes it's safe to board now", "action": {"type": "none"}}, state)["reply"] == ""
+
+
+def test_companion_reply_parsing_is_forgiving():
+    from backend import companion
+
+    assert companion._parse('Sure! {"reply": "Haan ji", "action": {"type": "none"}}')["reply"] == "Haan ji"
+    assert companion._parse("Bas thodi der aur, main yahin hoon.")["action"] == {"type": "none"}
+
+
+def test_chat_without_key_falls_back():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+
+    assert TestClient(app).post("/api/chat", json={"text": "theek hai"}).status_code == 503

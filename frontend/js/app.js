@@ -36,6 +36,9 @@ const s = {
   frames: [],
   lastSpokenBus: null,
   rideTimer: null,
+  history: [],              // the conversation, for the companion model
+  events: [],               // what happened at the stop, so the companion can talk about it
+  companionDown: false,
 };
 
 let status, M, routeData, sceneData, voice, scene;
@@ -123,7 +126,11 @@ let alertChain = Promise.resolve();
 
 function say(line, { state = "speaking", feel, queue = false } = {}) {
   const run = async () => {
-    if (queue) ui.heard.textContent = ""; // an alert from the stop, not a reply to the rider
+    if (queue) {
+      ui.heard.textContent = ""; // an alert from the stop, not a reply to the rider
+      s.events.push(line);
+    }
+    remember("assistant", line);
     s.lastSaid = line;
     ui.said.textContent = line;
     setState(state);
@@ -213,9 +220,92 @@ async function failure(kind) {
 }
 
 // ---------- understanding ----------
+function remember(role, content) {
+  s.history.push({ role, content });
+  if (s.history.length > 24) s.history.splice(0, s.history.length - 24);
+}
+
+function scriptLang(text) {
+  if (/[\u0C80-\u0CFF]/.test(text)) return "kn";
+  if (/[\u0B80-\u0BFF]/.test(text)) return "ta";
+  if (/[\u0900-\u097F]/.test(text)) return "hi";
+  return null;
+}
+
 async function handle(said, confidence = 1) {
   ui.heard.textContent = said;
   setState("thinking");
+  const detected = scriptLang(said);
+  if (detected && detected !== s.lang) setLang(detected);
+  if (status.sarvam && !s.companionDown && (await converse(said))) return;
+  return handleWithRules(said);
+}
+
+// The companion holds a natural conversation; the code checks every action it proposes.
+async function converse(said) {
+  const ride = s.phase === "riding" && s.trip
+    ? { next_stop: s.trip.stops[Math.min(s.ridePos + 1, s.trip.stops.length - 1)].name, stops_left: s.trip.stops.length - 1 - s.ridePos }
+    : null;
+  const state = {
+    origin: sceneData.stop,
+    phase: s.phase,
+    trip: s.trip && { route: s.trip.route, destination: s.trip.destination, direction: s.trip.headsign },
+    pending: s.pending.trip ? { route: s.pending.trip.route, destination: s.pending.trip.destination } : null,
+    eta: s.trip && s.eta !== null ? Math.max(1, Math.ceil(s.eta)) : null,
+    last_announcement: s.lastAnnouncement?.text ?? null,
+    ride,
+    events: s.events,
+  };
+  let r;
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: said, lang: s.lang, history: s.history, state }),
+    });
+    if (res.status === 503) { s.companionDown = true; return false; }
+    if (!res.ok) return false;
+    r = await res.json();
+  } catch {
+    return false;
+  }
+  remember("user", said);
+  s.failures = 0;
+  const action = r.action ?? { type: "none" };
+
+  switch (action.type) {
+    case "switch_language": setLang(action.lang); break;
+    case "pause": s.paused = true; break;
+    case "cancel_trip": resetTrip(); break;
+    case "set_destination":
+      s.pending = { route: r.plan.route, destination: r.plan.destination, trip: r.plan };
+      s.expecting = "yes_no";
+      break;
+  }
+
+  if (action.type === "repeat" || !r.reply) await say(s.lastSaid || text("greet"));
+  else await say(r.reply);
+
+  if (action.type === "confirm_trip") return confirmTrip({ silent: true }), true;
+  if (action.type === "on_board") return startRide({ silent: true }), true;
+  if (s.expecting === "yes_no" || (!s.trip && action.type !== "pause")) maybeListen();
+  return true;
+}
+
+function resetTrip() {
+  scene.stop();
+  clearInterval(s.rideTimer);
+  s.trip = null;
+  s.pending = {};
+  s.phase = "setup";
+  s.expecting = "destination";
+  ui.trip.hidden = true;
+  ui.device.classList.remove("arrived");
+  ui.lamps.classList.remove("agree");
+  setLamps({ ear: false, eye: false, eta: false });
+}
+
+async function handleWithRules(said) {
+  remember("user", said);
   let r;
   try {
     r = await getJSON("/api/understand", { text: said, lang: s.lang, expecting: s.expecting, route: s.pending.route, origin: sceneData.stop });
@@ -309,14 +399,14 @@ async function collect(r) {
   return maybeListen();
 }
 
-async function confirmTrip() {
+async function confirmTrip({ silent = false } = {}) {
   const trip = s.pending.trip;
   s.trip = { ...trip, route: trip.route };
   s.pending = {};
   s.expecting = null;
   s.eta = sceneData.eta_start_minutes;
   showTrip();
-  await reply("confirmed", { route: s.trip.route, eta: Math.ceil(s.eta) });
+  if (!silent) await reply("confirmed", { route: s.trip.route, eta: Math.ceil(s.eta) });
   startWaiting();
 }
 
@@ -415,7 +505,7 @@ async function arrived(decision) {
 }
 
 // ---------- riding ----------
-async function startRide() {
+async function startRide({ silent = false } = {}) {
   if (!s.trip) return reply("no_trip");
   scene.stop();
   clearInterval(s.rideTimer);
@@ -424,7 +514,7 @@ async function startRide() {
   ui.device.classList.remove("arrived");
   ui.lamps.classList.remove("agree");
   setLamps({ ear: false, eye: false, eta: false });
-  await reply("onboard_ack", { dest: stopName(s.trip.destination) });
+  if (!silent) await reply("onboard_ack", { dest: stopName(s.trip.destination) });
   updateRide();
   // Simulated GPS: one stop every 2.5 seconds along the real GTFS stop list.
   s.rideTimer = setInterval(async () => {

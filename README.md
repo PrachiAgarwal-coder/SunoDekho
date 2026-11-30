@@ -28,12 +28,19 @@ Then open **http://localhost:3000** in Chrome. No `.env` file and no API keys ar
 
 Anytime commands: *"phir se bolo"* (repeat), *"meri bus kahan hai"* (ETA), *"abhi kya announce hua"* (replay the announcement), *"ruko"* (pause), *"English mein bolo"* / *"Kannadadalli heli"* / *"Tamizhla pesu"* (switch language). The language button at the top also cycles Hindi, English, Kannada and Tamil.
 
+## A companion, not a form
+
+With a Sarvam key, a language model holds the conversation (`backend/companion.py`). It gets the chat history and live context (the rider's stop, trip, ETA, last announcement, the real stops ahead) and replies like a friend who knows the buses, in the rider's own mix of Hindi, Kannada, Tamil and English: "theek hai", "kitni der aur?", "bore ho raha hoon", "kya main sahi stop pe hoon?" all get natural answers.
+
+The model talks; the code decides. Every action it proposes (set a destination, confirm the trip, "I'm on the bus") is checked against BMTC data before anything happens. It cannot confirm a trip nobody suggested, cannot invent a stop, and is never allowed to say a bus is safe to board. Which bus is the rider's is decided only by the confidence engine. Without a key, or if the model is unreachable, SunoDekho falls back to its rule-based understanding.
+
 ## Demo mode vs full mode
 
 | | Demo mode (no keys) | Full mode |
 |---|---|---|
 | Hearing the rider | Browser speech recognition (Chrome) | Sarvam Saaras v3, code-mixed Indian speech |
 | Speaking | Browser voices | Sarvam Bulbul v3 voices in 11 languages |
+| Conversation | Rule-based replies | Natural conversation with the Sarvam LLM, every action checked by code |
 | Understanding | Rules: route numbers in 5 languages and scripts, stop names matched by sound in any script (मराठाहल्ली = Marathahalli), yes/no, commands | Same rules, plus a Sarvam LLM fallback for anything the rules miss |
 | Reading bus boards | Hand-labelled frames in `data/demo_scene.json` | Any OpenAI-compatible vision model reading `data/bus_video.mp4` |
 | Announcements | Transcript in `data/demo_scene.json` | Sarvam transcribes `data/announcement.mp3` |
@@ -102,6 +109,7 @@ backend/
   intent.py      what the rider said: trip, yes/no, anytime commands
   transit.py     stops, directions and stop names from GTFS
   phonetic.py    matches place names by sound in any Indian script
+  companion.py   natural conversation through the Sarvam LLM, with every action checked
   messages.py    everything SunoDekho says, in 4 languages
   sarvam.py      Sarvam speech-to-text, text-to-speech, translation, chat
   vision.py      reading bus boards from a camera frame

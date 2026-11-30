@@ -75,6 +75,24 @@ async def translate(text: str, target_lang: str, source_lang: str = "auto") -> s
     return data.get("translated_text", text)
 
 
+async def chat(messages: list[dict], max_tokens: int = 300, temperature: float = 0.4) -> str:
+    """OpenAI-style chat completion. Returns the assistant text with any <think> block removed."""
+    data = await _post(
+        "v1/chat/completions",
+        json={"model": config.SARVAM_CHAT_MODEL, "messages": messages,
+              "temperature": temperature, "max_tokens": max_tokens},
+    )
+    try:
+        content = data["choices"][0]["message"].get("content") or ""
+    except (KeyError, IndexError) as exc:
+        raise SarvamError("chat returned no choices") from exc
+    if "</think>" in content:
+        content = content.split("</think>", 1)[1]
+    if not content.strip():
+        raise SarvamError("chat returned an empty reply")
+    return content.strip()
+
+
 async def extract_intent(utterance: str, known_stops: list[str]) -> dict:
     """LLM fallback for utterances the rules could not parse. Returns a dict, never raises on bad JSON."""
     prompt = (

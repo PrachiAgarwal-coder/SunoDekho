@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import config, fusion, intent, messages, sarvam, transit, vision
+from . import companion, config, fusion, intent, messages, sarvam, transit, vision
 from .normalize import display
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -121,6 +121,25 @@ async def understand(body: UnderstandIn) -> dict:
                           destination=llm.get("destination"),
                           route_known=transit.load_route(llm["route"]) is not None)
     return result
+
+
+class ChatIn(BaseModel):
+    text: str
+    lang: str = "hi"
+    history: list[dict] = []
+    state: dict = {}
+
+
+@app.post("/api/chat")
+async def chat(body: ChatIn):
+    """Natural conversation through the companion model. Needs SARVAM_API_KEY; the browser
+    falls back to the rule-based /api/understand when this answers key_not_set or fails."""
+    if not config.has_sarvam():
+        return key_not_set("sarvam")
+    try:
+        return await companion.respond(body.text, body.lang, body.history, body.state)
+    except sarvam.SarvamError as exc:
+        return service_failed("sarvam", str(exc))
 
 
 class PlanIn(BaseModel):
