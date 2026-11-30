@@ -21,8 +21,8 @@ Then open **http://localhost:3000** in Chrome. No `.env` file and no API keys ar
 
 ### Try the flow
 
-1. Tap anywhere on the screen and say where you want to go: *"Mujhe Silk Board jaana hai"*. No bus number needed. You can also type it, or use a braille keyboard in the text box. (The demo puts you at Marathahalli Multiplex. If you say Marathahalli, it tells you you're already there.)
-2. SunoDekho finds the bus: *"Marathahalli Multiplex से Central Silk Board के लिए 500-D लीजिए। इसका इंतज़ार करूँ?"* Say *"haan"*. If you already know the bus, say it too: *"500D se Silk Board"*.
+1. Tap anywhere on the screen and say where you want to go: *"Mujhe Silk Board jaana hai"*. No bus number needed. You can also type it, or use a braille keyboard in the text box. (The demo puts you at the Tin Factory stop; Marathahalli, Silk Board, Bellandur, HSR and the other stops towards Silk Board all work.)
+2. SunoDekho finds the bus: *"Tin Factory से Central Silk Board के लिए 500-D लीजिए। इसका इंतज़ार करूँ?"* Say *"haan"*. If you already know the bus, say it too: *"500D se Silk Board"*.
 3. The stop starts playing: an announcement, then a 500-DG (similar number, not yours), then a 500-D going the wrong way, then a bus whose board can't be read, then your 500-D. Listen to what SunoDekho says for each.
 4. When it confirms your bus, say *"main bus mein hoon"*. It follows the real 500-D stop list and tells you before Central Silk Board.
 
@@ -34,7 +34,7 @@ Anytime commands: *"phir se bolo"* (repeat), *"meri bus kahan hai"* (ETA), *"abh
 |---|---|---|
 | Hearing the rider | Browser speech recognition (Chrome) | Sarvam Saaras v3, code-mixed Indian speech |
 | Speaking | Browser voices | Sarvam Bulbul v3 voices in 11 languages |
-| Understanding | Rules: route numbers in 5 languages and scripts, stop names, yes/no, commands | Same rules, plus a Sarvam LLM fallback for anything the rules miss |
+| Understanding | Rules: route numbers in 5 languages and scripts, stop names matched by sound in any script (मराठाहल्ली = Marathahalli), yes/no, commands | Same rules, plus a Sarvam LLM fallback for anything the rules miss |
 | Reading bus boards | Hand-labelled frames in `data/demo_scene.json` | Any OpenAI-compatible vision model reading `data/bus_video.mp4` |
 | Announcements | Transcript in `data/demo_scene.json` | Sarvam transcribes `data/announcement.mp3` |
 
@@ -101,6 +101,7 @@ backend/
   normalize.py   route numbers from speech in Hindi, Kannada, Tamil, Telugu, English
   intent.py      what the rider said: trip, yes/no, anytime commands
   transit.py     stops, directions and stop names from GTFS
+  phonetic.py    matches place names by sound in any Indian script
   messages.py    everything SunoDekho says, in 4 languages
   sarvam.py      Sarvam speech-to-text, text-to-speech, translation, chat
   vision.py      reading bus boards from a camera frame

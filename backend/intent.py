@@ -53,6 +53,11 @@ def _any(patterns: list[str], text: str) -> bool:
     return any(re.search(p, text, re.IGNORECASE) for p in patterns)
 
 
+def is_ack(text: str) -> bool:
+    """"ठीक है", "haan", "ok", "ಸರಿ": an acknowledgement, not an answer to a question."""
+    return _any(YES, text) or _any(NO, text)
+
+
 def detect_script(text: str) -> str | None:
     """Guess the rider's language from the script they spoke in (as the recogniser wrote it)."""
     if re.search(r"[ಀ-೿]", text):

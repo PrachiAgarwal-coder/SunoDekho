@@ -104,6 +104,11 @@ async def understand(body: UnderstandIn) -> dict:
                     ]
                 break
 
+    # "ठीक है" or "haan" when no yes/no question is pending: not a failure, just an acknowledgement.
+    if result["intent"] in ("unknown", "set_trip") and not result.get("destination") \
+            and not result.get("route") and intent.is_ack(body.text):
+        result["intent"] = "ack"
+
     if result["intent"] == "unknown" and config.has_sarvam():
         stops = sorted({s["name"] for r in transit.known_routes()
                         for d in transit.load_route(r)["directions"] for s in d["stops"]})

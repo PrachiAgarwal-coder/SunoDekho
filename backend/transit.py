@@ -7,6 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .normalize import canonical
+from .phonetic import sound_key
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -59,7 +60,7 @@ def _all_stop_names(route_data: dict) -> list[dict]:
     return out
 
 
-def match_stop(text: str, route_data: dict, cutoff: float = 0.72) -> str | None:
+def match_stop(text: str, route_data: dict, cutoff: float = 0.8) -> str | None:
     """Find which stop of this route an utterance mentions. Returns the GTFS stop name."""
     said = _norm(text)
     stops = _all_stop_names(route_data)
@@ -72,19 +73,28 @@ def match_stop(text: str, route_data: dict, cutoff: float = 0.72) -> str | None:
     for s in stops:
         if s["name_kn"] and _norm(s["name_kn"]) in said:
             return s["name"]
-    # 3. English names, with filler words removed, as a substring or a fuzzy match.
-    best, best_score = None, 0.0
-    words = said.split()
+    # 3. English names, with filler words removed, as a substring.
     for s in stops:
         core = _norm(_FILLER.sub(" ", s["name"].lower()))
         if core and core in said:
             return s["name"]
-        n = len(core.split()) or 1
-        for i in range(len(words)):
-            chunk = " ".join(words[i : i + n])
-            score = difflib.SequenceMatcher(None, core, chunk).ratio()
-            if score > best_score:
-                best, best_score = s["name"], score
+
+    # 4. By sound, in any script: "मराठाहल्ली", "maratahalli", "ಮಾರತಹಳ್ಳಿ" all reach Marathahalli.
+    heard = sound_key(text).split()
+    best, best_score = None, 0.0
+    for s in stops:
+        candidates = [_FILLER.sub(" ", s["name"].lower()), s["name"]]
+        candidates += SPOKEN_ALIASES.get(s["name"], [])
+        for cand in candidates:
+            key = sound_key(cand)
+            if len(key) < 3:
+                continue
+            n = len(key.split())
+            for i in range(len(heard)):
+                chunk = " ".join(heard[i : i + n])
+                score = difflib.SequenceMatcher(None, key, chunk).ratio()
+                if score > best_score:
+                    best, best_score = s["name"], score
     return best if best_score >= cutoff else None
 
 

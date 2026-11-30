@@ -127,3 +127,24 @@ def test_rider_can_name_a_place_without_a_bus_number():
     assert r["destination"] == "Central Silk Board" and r["suggested_routes"] == ["500-D"]
     assert ask("mujhe marathahalli jaana hai")["at_origin"] is True
     assert ask("mujhe koramangala jaana hai").get("destination") is None
+
+
+@pytest.mark.parametrize("said,expected", [
+    ("मुझे मराठाहल्ली जाना है", "Marathahalli Multiplex"),
+    ("मुझे माराथहल्ली जाना है", "Marathahalli Multiplex"),
+    ("i want to go to marathahalli please", "Marathahalli Multiplex"),
+    ("आई वांट टू गो टू सिल्क बोर्ड", "Central Silk Board"),
+    ("ನನಗೆ ಮಾರತಹಳ್ಳಿಗೆ ಹೋಗಬೇಕು", "Marathahalli Multiplex"),
+    ("bellandur jaana hai", "Bellanduru Petrol Bunk"),
+    ("कडुबीसनहल्ली", "Kadubisanahalli"),
+])
+def test_places_by_sound_in_any_script(said, expected):
+    assert transit.match_stop(said, transit.load_route("500-D")) == expected
+
+
+def test_acknowledgement_is_not_a_failure():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+
+    r = TestClient(app).post("/api/understand", json={"text": "ठीक है", "lang": "hi", "expecting": "destination", "origin": "Tin Factory"}).json()
+    assert r["intent"] == "ack"

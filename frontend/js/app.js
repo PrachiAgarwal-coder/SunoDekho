@@ -250,6 +250,13 @@ async function handle(said, confidence = 1) {
       s.pending = { route: r.route, destination: r.destination || s.trip?.destination };
       return collect({ ...r, destination: s.pending.destination });
     case "set_trip": return collect(r);
+    case "ack":
+      // "ठीक है" / "ok" with no question pending: gently ask what we need next.
+      if (s.phase === "waiting") return reply("eta", { route: s.trip.route, eta: Math.max(1, Math.ceil(s.eta ?? 1)) });
+      if (s.phase === "boarding") return say(s.lastSaid);
+      if (s.phase === "riding") return say(rideStatus());
+      s.expecting = "destination";
+      return reply("ask_dest").then(maybeListen);
     default:
       return failure(s.expecting === "destination" ? "unknown_place" : "didnt_understand");
   }
