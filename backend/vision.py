@@ -33,7 +33,7 @@ async def read_frame(jpeg: bytes) -> list[dict]:
     body = {
         "model": config.VISION_MODEL,
         "temperature": 0,
-        "max_tokens": 300,
+        "max_tokens": 2000,
         "messages": [{
             "role": "user",
             "content": [
@@ -42,6 +42,8 @@ async def read_frame(jpeg: bytes) -> list[dict]:
             ],
         }],
     }
+    if "googleapis.com" in config.VISION_API_BASE:
+        body["reasoning_effort"] = "low"  # Gemini thinks by default; a bus board needs a quick look
     try:
         async with httpx.AsyncClient(timeout=30) as client:
             resp = await client.post(

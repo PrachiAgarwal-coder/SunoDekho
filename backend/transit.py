@@ -1,6 +1,7 @@
 """Route knowledge from BMTC GTFS: which stops a route serves, in which direction, and roughly when."""
 
 import difflib
+import math
 import json
 import re
 from functools import lru_cache
@@ -135,3 +136,41 @@ def localized_stop(name: str, lang: str, route_data: dict | None = None) -> str:
             if s["name"] == name and s["name_kn"]:
                 return s["name_kn"]
     return name
+
+
+def _distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = 6371000
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def all_stops() -> list[dict]:
+    """Every stop on every known route, once each, in route order."""
+    seen, out = {}, []
+    for route in known_routes():
+        data = load_route(route)
+        for d in data["directions"]:
+            for s in d["stops"]:
+                if s["name"] not in seen:
+                    seen[s["name"]] = {"name": s["name"], "name_kn": s.get("name_kn"),
+                                       "lat": s["lat"], "lon": s["lon"], "routes": []}
+                    out.append(seen[s["name"]])
+                if data["route"] not in seen[s["name"]]["routes"]:
+                    seen[s["name"]]["routes"].append(data["route"])
+    return out
+
+
+def nearest_stops(lat: float, lon: float, limit: int = 3) -> list[dict]:
+    stops = [{**s, "distance_m": round(_distance_m(lat, lon, s["lat"], s["lon"]))} for s in all_stops()]
+    return sorted(stops, key=lambda s: s["distance_m"])[:limit]
+
+
+def find_stop(text: str) -> str | None:
+    """Which stop on any known route does this utterance name?"""
+    for route in known_routes():
+        name = match_stop(text, load_route(route))
+        if name:
+            return name
+    return None

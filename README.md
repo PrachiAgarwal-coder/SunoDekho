@@ -16,8 +16,34 @@ docker compose up --build
 
 Then open **http://localhost:3000** in Chrome. No `.env` file and no API keys are needed.
 
-- **http://localhost:3000** is the rider's screen (phone layout).
-- **http://localhost:3000/?demo=1** shows the phone next to the bus stop: the simulated camera view and the confidence engine's decision every second. Use this to watch the whole flow.
+- **http://localhost:3000** is the app: a first-run setup (language, caregiver, live or demo), then three tabs: **Ride**, **Journal** and **Settings**. It installs to a phone's home screen (Add to Home Screen) and opens full screen.
+- **http://localhost:3000/?demo=1** skips setup, starts at the demo stop, and shows the confidence engine's decision every second beside the phone. Use this for judging and for the video.
+
+### Two modes, one flow
+
+| | Demo stop | Live stop |
+|---|---|---|
+| Where you are | Tin Factory, a recorded 8:42 am | Your phone's GPS finds the nearest 500-D stop (within 400 m), or say or pick your stop |
+| Ear | The recorded announcement | The microphone, in 6-second clips, transcribed by Sarvam; silent clips are never sent |
+| Eye | Hand-labelled frames (500-DG, wrong direction, unreadable board, then yours) | The rear camera, one frame every 2 s, read by a vision model |
+| ETA | Counts down from 6 minutes | No live BMTC feed exists, so it is never used as a confirming signal; the timetable frequency is shown |
+| Ride | Moves one real stop every 2.5 s | Real GPS, stop by stop; warns one stop before, confirms within 120 m |
+
+Without a vision key, live mode says so and asks the rider to have someone confirm the board: it never confirms a bus on the Ear alone.
+
+### Journal and caregiver
+
+Every trip is logged on the phone with time and location: waiting, announcements, wrong buses called out, boarding, each ride, arrival. The Journal tab sends today's journal or the current location to the caregiver on WhatsApp, and the rider can say *"Maa ko location bhejo"* at any time. Nothing is stored on a server.
+
+### Try it on your phone
+
+The microphone, camera and location need HTTPS. With the app running on your laptop:
+
+```bash
+ssh -R 80:localhost:3000 nokey@localhost.run
+```
+
+Open the `https://….lhr.life` link it prints on your phone in Chrome (Android) or Safari (iPhone). No account or install needed.
 
 ### Try the flow
 
@@ -45,7 +71,7 @@ The model talks; the code decides. Every action it proposes (set a destination, 
 | Reading bus boards | Hand-labelled frames in `data/demo_scene.json` | Any OpenAI-compatible vision model reading `data/bus_video.mp4` |
 | Announcements | Transcript in `data/demo_scene.json` | Sarvam transcribes `data/announcement.mp3` |
 
-When a key is missing, the app shows a "key not set" banner and keeps working.
+When a key is missing, Settings → Services shows what is off, and the app keeps working.
 
 ### Adding keys
 
@@ -55,7 +81,7 @@ docker compose up --build
 ```
 
 - `SARVAM_API_KEY` from https://dashboard.sarvam.ai
-- `VISION_API_KEY` for an OpenAI-compatible vision model. Optional: `VISION_API_BASE` (default `https://api.openai.com/v1`) and `VISION_MODEL` (default `gpt-4o`).
+- `VISION_API_KEY` for an OpenAI-compatible vision model. Optional: `VISION_API_BASE` (default `https://api.openai.com/v1`) and `VISION_MODEL` (default `gpt-4o`). A free Gemini key from Google AI Studio works with `VISION_API_BASE=https://generativelanguage.googleapis.com/v1beta/openai` and the current Flash model name.
 
 ## How it decides (the confidence engine)
 

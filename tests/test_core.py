@@ -179,3 +179,50 @@ def test_chat_without_key_falls_back():
     from backend.main import app
 
     assert TestClient(app).post("/api/chat", json={"text": "theek hai"}).status_code == 503
+
+
+# ---------- live mode: GPS, stop lookup, app install ----------
+def _client():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+    return TestClient(app)
+
+
+def test_nearest_stop_from_gps():
+    # Standing at Tin Factory's coordinates puts the rider at Tin Factory.
+    from backend import transit
+    tin = next(s for s in transit.all_stops() if s["name"] == "Tin Factory")
+    r = _client().get(f"/api/nearest?lat={tin['lat']}&lon={tin['lon']}").json()
+    assert r["at"]["name"] == "Tin Factory"
+    assert r["at"]["distance_m"] == 0
+
+
+def test_far_away_is_not_at_a_stop():
+    r = _client().get("/api/nearest?lat=28.61&lon=77.21").json()  # Delhi
+    assert r["at"] is None
+    assert r["nearest"][0]["distance_m"] > 1_000_000
+
+
+def test_find_stop_any_script():
+    c = _client()
+    assert c.post("/api/find-stop", json={"text": "main Tin Factory pe hoon"}).json()["stop"] == "Tin Factory"
+    assert c.post("/api/find-stop", json={"text": "मैं मराठाहल्ली पर हूँ"}).json()["stop"].startswith("Marathahalli")
+    assert c.post("/api/find-stop", json={"text": "kuch nahi"}).json()["stop"] is None
+
+
+def test_every_stop_listed_once():
+    stops = _client().get("/api/stops").json()["stops"]
+    names = [s["name"] for s in stops]
+    assert len(names) == len(set(names)) > 30
+
+
+def test_app_installs():
+    c = _client()
+    assert c.get("/manifest.webmanifest").json()["display"] == "standalone"
+    assert c.get("/sw.js").status_code == 200
+    assert c.get("/static/icons/icon-512.png").status_code == 200
+
+
+def test_live_ear_without_key():
+    r = _client().post("/api/ear-live", files={"audio": ("a.wav", b"RIFF", "audio/wav")})
+    assert r.status_code == 503

@@ -37,6 +37,19 @@ def index() -> FileResponse:
     return FileResponse(FRONTEND / "index.html")
 
 
+# The app installs to the home screen. The service worker must be served from the root so it
+# can look after every page.
+@app.get("/sw.js", include_in_schema=False)
+def service_worker() -> FileResponse:
+    return FileResponse(FRONTEND / "sw.js", media_type="text/javascript",
+                        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def manifest() -> FileResponse:
+    return FileResponse(FRONTEND / "manifest.webmanifest", media_type="application/manifest+json")
+
+
 @app.get("/api/status")
 def status() -> dict:
     return {
@@ -163,6 +176,28 @@ def stop_name(name: str, lang: str, route: str = "500D") -> dict:
     return {"name": transit.localized_stop(name, lang, transit.load_route(route))}
 
 
+@app.get("/api/stops")
+def stops() -> dict:
+    return {"stops": transit.all_stops()}
+
+
+@app.get("/api/nearest")
+def nearest(lat: float, lon: float) -> dict:
+    """The rider's closest stops, from the phone's GPS. Within 400 m counts as 'at the stop'."""
+    found = transit.nearest_stops(lat, lon)
+    at = found[0] if found and found[0]["distance_m"] <= 400 else None
+    return {"at": at, "nearest": found}
+
+
+class FindStopIn(BaseModel):
+    text: str
+
+
+@app.post("/api/find-stop")
+def find_stop(body: FindStopIn) -> dict:
+    return {"stop": transit.find_stop(body.text)}
+
+
 class FuseIn(BaseModel):
     route: str
     headsign: str = ""
@@ -234,6 +269,24 @@ async def ear() -> dict:
         except sarvam.SarvamError:
             pass
     return {"text": ann["text"], "lang": ann["lang"], "routes": ann["routes"], "source": "transcript"}
+
+
+@app.post("/api/ear-live")
+async def ear_live(audio: UploadFile = File(...)):
+    """The Ear on a real phone: a few seconds of what the microphone heard at the stop.
+    Returns any route numbers that were announced."""
+    if not config.has_sarvam():
+        return key_not_set("sarvam")
+    try:
+        out = await sarvam.speech_to_text(await audio.read(), audio.filename or "ear.wav",
+                                          audio.content_type or "audio/wav", mode="codemix")
+    except sarvam.SarvamError as exc:
+        return service_failed("sarvam", str(exc))
+    from .normalize import find_route
+    text = out.get("transcript") or ""
+    heard = find_route(text) if text else None
+    return {"text": text, "lang": (out.get("language_code") or "en-IN").split("-")[0],
+            "routes": [display(heard)] if heard else []}
 
 
 @app.post("/api/vision")

@@ -1,0 +1,18 @@
+{
+  "name": "SunoDekho",
+  "short_name": "SunoDekho",
+  "description": "A voice-first companion that helps blind and low-vision commuters catch the right BMTC bus.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e0d0b",
+  "theme_color": "#0e0d0b",
+  "lang": "en-IN",
+  "categories": ["accessibility", "navigation", "travel"],
+  "icons": [
+    { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/static/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

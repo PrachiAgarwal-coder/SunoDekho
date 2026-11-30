@@ -9,6 +9,9 @@ const PATTERNS = {
 };
 
 let ctx = null;
+let haptics = true;
+
+export function setHaptics(on) { haptics = on; }
 
 export function unlockAudio() {
   ctx ??= new AudioContext();
@@ -38,6 +41,6 @@ const SOUNDS = {
 };
 
 export function signal(kind) {
-  if (navigator.vibrate && PATTERNS[kind]) navigator.vibrate(PATTERNS[kind]);
+  if (haptics && navigator.vibrate && PATTERNS[kind]) navigator.vibrate(PATTERNS[kind]);
   SOUNDS[kind]?.();
 }

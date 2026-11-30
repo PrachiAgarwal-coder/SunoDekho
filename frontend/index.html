@@ -4,89 +4,225 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0e0d0b">
-  <meta name="description" content="SunoDekho: a voice-first companion that helps blind commuters catch the right BMTC bus.">
+  <meta name="description" content="SunoDekho: a voice-first companion that helps blind and low-vision commuters catch the right BMTC bus.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SunoDekho">
   <title>SunoDekho</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e0d0b'/%3E%3Ccircle cx='10' cy='16' r='4' fill='%23ffc72c'/%3E%3Ccircle cx='22' cy='16' r='4' fill='%233ddc84'/%3E%3C/svg%3E">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
-  <div class="stage">
-    <div class="device" id="device">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-mic" viewBox="0 0 48 48"><rect x="17" y="6" width="14" height="24" rx="7"/><path d="M10 22c0 7.7 6.3 14 14 14s14-6.3 14-14M24 36v7M17 43h14"/></symbol>
+    <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-2 3.5-2.5 6.5-.3 1.8-1.6 3-3.3 3a3 3 0 0 1-3-2.6M10 9a2 2 0 0 1 4 0"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2c0 4-2 7-5 8.5M6 9.5c1 2 3 3.5 5.5 4.5M13 21l4.5-10 4.5 10M14.6 17.5h5.8"/></symbol>
+    <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="14" rx="2.5"/><path d="M4.5 11h15M8 20.5v-3M16 20.5v-3"/><circle cx="8.5" cy="14.3" r=".6"/><circle cx="15.5" cy="14.3" r=".6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10.5a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3Z"/><path d="M5 16.5a3 3 0 0 1 3-3h10.5M9 8.5h6"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.8 6.6-4M8.7 13.2l6.6 4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <div class="app" id="app" data-view="ride">
+
+      <!-- ===== First run ===== -->
+      <section class="onboarding" id="onboarding" hidden aria-label="Set up SunoDekho">
+        <div class="ob-step" data-step="0">
+          <div class="ob-mark" aria-hidden="true"><span></span><span></span><span class="go"></span></div>
+          <h1 class="ob-title">Suno<b>Dekho</b></h1>
+          <p class="ob-lead">Your ears and eyes at the bus stop. Say where you're going. SunoDekho listens to the announcements, reads the bus boards, and tells you when your bus is really here.</p>
+          <button class="btn btn-primary btn-xl" data-next type="button">Get started</button>
+        </div>
+
+        <div class="ob-step" data-step="1" hidden>
+          <h2 class="ob-h">Which language should I speak?</h2>
+          <p class="ob-sub">You can switch any time by saying it, like "Hindi mein bolo".</p>
+          <div class="choice-grid" id="ob-langs" role="radiogroup" aria-label="Language"></div>
+          <button class="btn btn-primary btn-xl" data-next type="button">Continue</button>
+        </div>
+
+        <div class="ob-step" data-step="2" hidden>
+          <h2 class="ob-h">Who should know you're travelling?</h2>
+          <p class="ob-sub">A family member or friend. SunoDekho keeps a journal of your trip, and you can send it, with your location, to them on WhatsApp. Optional.</p>
+          <label class="field"><span>Their name</span><input id="ob-cg-name" type="text" autocomplete="name" placeholder="Maa"></label>
+          <label class="field"><span>Their WhatsApp number</span><input id="ob-cg-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98xxxxxxxx"></label>
+          <button class="btn btn-primary btn-xl" data-next type="button">Continue</button>
+          <button class="btn btn-ghost" data-skip type="button">Skip for now</button>
+        </div>
+
+        <div class="ob-step" data-step="3" hidden>
+          <h2 class="ob-h">How do you want to start?</h2>
+          <button class="mode-card" id="ob-live" type="button">
+            <strong>At a real bus stop</strong>
+            <span>Uses your microphone, location and camera. Works on route 500-D (Central Silk Board to Hebbala).</span>
+          </button>
+          <button class="mode-card" id="ob-demo" type="button">
+            <strong>Try the demo stop</strong>
+            <span>A recorded morning at Tin Factory. No permissions needed. Great for a first look.</span>
+          </button>
+          <p class="ob-sub small">Nothing you say is stored on a server. Your journal stays on this phone.</p>
+        </div>
+      </section>
+
+      <!-- ===== App ===== -->
       <header class="bar">
         <span class="wordmark" aria-hidden="true">Suno<b>Dekho</b></span>
-        <button class="lang" id="lang" type="button" aria-label="Change language">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2c0 4-2 7-5 8.5M6 9.5c1 2 3 3.5 5.5 4.5M13 21l4.5-10 4.5 10M14.6 17.5h5.8"/></svg>
-          <span id="lang-name">हिंदी</span>
+        <button class="chip" id="mode-chip" type="button"></button>
+        <button class="chip" id="lang" type="button" aria-label="Change language">
+          <svg class="ic" aria-hidden="true"><use href="#i-lang"/></svg><span id="lang-name">हिंदी</span>
         </button>
       </header>
 
       <p class="notice" id="notice" hidden></p>
 
-      <main class="screen" id="screen" data-state="idle">
-        <button class="talk" id="talk" type="button" aria-describedby="said">
-          <span class="visually-hidden" id="talk-label">Tap to talk</span>
-        </button>
-
-        <div class="face" aria-hidden="true">
-          <div class="mic">
-            <span class="ring"></span>
-            <svg viewBox="0 0 48 48"><rect x="17" y="6" width="14" height="24" rx="7"/><path d="M10 22c0 7.7 6.3 14 14 14s14-6.3 14-14M24 36v7M17 43h14"/></svg>
+      <main class="views">
+        <!-- Ride -->
+        <section class="view view-ride" id="view-ride" aria-label="Ride">
+          <div class="where" id="where">
+            <svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>
+            <div class="where-text">
+              <span class="where-label" id="where-label">Finding your stop</span>
+              <span class="where-name" id="where-name">…</span>
+            </div>
+            <label class="where-pick">
+              <span class="visually-hidden">Choose your stop</span>
+              <select id="stop-picker"></select>
+              <span aria-hidden="true">Change</span>
+            </label>
           </div>
-          <p class="state" id="state">Tap anywhere to talk</p>
-        </div>
 
-        <section class="captions" aria-label="Conversation">
-          <p class="heard" id="heard"></p>
-          <p class="said" id="said" aria-live="assertive"></p>
+          <section class="journey" id="journey" hidden aria-label="Your trip">
+            <div class="trip">
+              <span class="route" id="trip-route">500-D</span>
+              <span class="trip-text">
+                <span class="dest" id="trip-dest"></span>
+                <span class="meta" id="trip-meta"></span>
+              </span>
+            </div>
+
+            <div class="viewport" id="viewport">
+              <video id="cam" muted playsinline autoplay hidden></video>
+              <video id="video" muted playsinline preload="auto" hidden></video>
+              <svg id="scene-svg" viewBox="0 0 640 300" role="img" aria-label="What the camera sees at the stop"></svg>
+              <span class="vp-tag" id="vp-tag">Demo stop</span>
+              <span class="clock" id="scene-clock" hidden>0:00</span>
+              <button class="vp-play" id="scene-play" type="button" hidden>
+                <svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Play the stop
+              </button>
+            </div>
+
+            <div class="lamps" id="lamps" aria-label="Signals">
+              <div class="lamp" data-signal="ear"><span class="bulb"><svg class="ic" aria-hidden="true"><use href="#i-ear"/></svg></span><span class="lamp-name">Ear</span><span class="lamp-sub" id="lamp-ear-sub">listening</span></div>
+              <div class="lamp" data-signal="eye"><span class="bulb"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></span><span class="lamp-name">Eye</span><span class="lamp-sub" id="lamp-eye-sub">watching</span></div>
+              <div class="lamp" data-signal="eta"><span class="bulb"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="lamp-name">ETA</span><span class="lamp-sub" id="lamp-eta-sub">–</span></div>
+            </div>
+            <p class="rule">SunoDekho says your bus is here only when two of these agree.</p>
+
+            <ol class="stops" id="stops" aria-label="Stops on your ride" hidden></ol>
+
+            <div class="journey-actions">
+              <button class="btn" id="btn-onboard" type="button">I'm on the bus</button>
+              <button class="btn btn-ghost" id="btn-end" type="button">End trip</button>
+            </div>
+          </section>
+
+          <div class="talk-area" id="talk-area" data-state="idle">
+            <button class="talk" id="talk" type="button" aria-describedby="said">
+              <span class="orb" aria-hidden="true"><span class="ring"></span><svg><use href="#i-mic"/></svg></span>
+              <span class="state" id="state">Tap to talk</span>
+            </button>
+            <section class="captions" aria-label="Conversation">
+              <p class="heard" id="heard"></p>
+              <p class="said" id="said" aria-live="assertive"></p>
+            </section>
+          </div>
+
+          <form class="typed" id="typed" autocomplete="off">
+            <label for="typed-input" class="visually-hidden">Type or use a braille keyboard instead of speaking</label>
+            <input id="typed-input" type="text" placeholder="Type or braille instead" enterkeyhint="send">
+            <button type="submit" aria-label="Send"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button>
+          </form>
+        </section>
+
+        <!-- Journal -->
+        <section class="view view-journal" id="view-journal" aria-label="Journal" hidden>
+          <h2 class="view-h">Journal</h2>
+          <p class="view-sub" id="journal-sub">Every trip, with the time and place. Share it with someone you trust.</p>
+          <div class="row">
+            <button class="btn btn-primary" id="share-journal" type="button"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg> Send journal</button>
+            <button class="btn" id="share-location" type="button"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg> Send my location</button>
+          </div>
+          <ol class="journal" id="journal-list"></ol>
+          <p class="empty" id="journal-empty">Nothing yet. Your trips will show up here.</p>
+          <button class="btn btn-ghost small" id="journal-clear" type="button">Clear journal</button>
+        </section>
+
+        <!-- Settings -->
+        <section class="view view-settings" id="view-settings" aria-label="Settings" hidden>
+          <h2 class="view-h">Settings</h2>
+
+          <div class="group">
+            <h3>Language</h3>
+            <div class="choice-grid" id="set-langs" role="radiogroup" aria-label="Language"></div>
+          </div>
+
+          <div class="group">
+            <h3>Where SunoDekho gets its senses</h3>
+            <div class="seg" role="radiogroup" aria-label="Mode">
+              <button type="button" role="radio" data-mode="live">Live stop</button>
+              <button type="button" role="radio" data-mode="demo">Demo stop</button>
+            </div>
+            <p class="hint" id="mode-hint"></p>
+          </div>
+
+          <div class="group">
+            <h3>Caregiver</h3>
+            <label class="field"><span>Name</span><input id="set-cg-name" type="text" autocomplete="name"></label>
+            <label class="field"><span>WhatsApp number</span><input id="set-cg-phone" type="tel" inputmode="tel" autocomplete="tel"></label>
+            <button class="btn" id="set-cg-save" type="button">Save caregiver</button>
+          </div>
+
+          <div class="group">
+            <h3>Feel</h3>
+            <label class="toggle"><input type="checkbox" id="set-haptics"><span>Vibrate for every alert</span></label>
+            <p class="hint">One buzz: listening. Two: worth knowing. One long buzz: your bus is here. Three short: I didn't catch that.</p>
+          </div>
+
+          <div class="group">
+            <h3>Services</h3>
+            <ul class="services" id="services"></ul>
+          </div>
+
+          <div class="group">
+            <h3>How SunoDekho decides</h3>
+            <p class="about">SunoDekho never trusts one sense. The <b>Ear</b> hears the stop announcement, the <b>Eye</b> reads the route board on the front of the bus, and the <b>ETA</b> knows when the bus is due. Your bus is announced as here only when two agree. A similar number like 500-DG, the right number going the wrong way, or a board it cannot read are all called out, never guessed. It never tells you it's safe to cross or board: that stays your call.</p>
+            <p class="about small">Route and stop data: BMTC GTFS (unofficial, Vonter/bmtc-gtfs). Voice: Sarvam AI.</p>
+          </div>
+
+          <button class="btn btn-ghost" id="set-reset" type="button">Set up again</button>
         </section>
       </main>
 
-      <section class="trip" id="trip" hidden aria-label="Your trip">
-        <span class="route" id="trip-route">500-D</span>
-        <span class="trip-text">
-          <span class="dest" id="trip-dest"></span>
-          <span class="meta" id="trip-meta"></span>
-        </span>
-      </section>
-
-      <section class="lamps" aria-label="Signals" id="lamps">
-        <div class="lamp" data-signal="ear">
-          <span class="bulb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0c0 3-2 3.5-2.5 6.5-.3 1.8-1.6 3-3.3 3a3 3 0 0 1-3-2.6M10 9a2 2 0 0 1 4 0"/></svg></span>
-          <span class="lamp-name">Ear</span>
-        </div>
-        <div class="lamp" data-signal="eye">
-          <span class="bulb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
-          <span class="lamp-name">Eye</span>
-        </div>
-        <div class="lamp" data-signal="eta">
-          <span class="bulb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
-          <span class="lamp-name">ETA</span>
-        </div>
-      </section>
-
-      <form class="typed" id="typed" autocomplete="off">
-        <label for="typed-input" class="visually-hidden">Type or use a braille keyboard instead of speaking</label>
-        <input id="typed-input" type="text" placeholder="Type or braille instead of speaking" enterkeyhint="send">
-        <button type="submit" aria-label="Send">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
-        </button>
-      </form>
+      <nav class="tabs" aria-label="Sections">
+        <button type="button" data-tab="ride" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg><span>Ride</span></button>
+        <button type="button" data-tab="journal"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>Journal</span></button>
+        <button type="button" data-tab="settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></button>
+      </nav>
     </div>
 
-    <aside class="console" id="console" hidden aria-label="Demo view">
-      <div class="console-head">
-        <h1>Tin Factory, 8:42 am</h1>
-        <p>What SunoDekho's camera and microphone are getting at the stop, and what the confidence engine decides each second.</p>
-      </div>
-      <div class="view" id="view">
-        <video id="video" muted playsinline preload="auto" hidden></video>
-        <svg id="scene-svg" viewBox="0 0 640 300" role="img" aria-label="Simulated view from the rider's chest camera"></svg>
-        <span class="clock" id="scene-clock">0:00</span>
-      </div>
-      <div class="console-controls">
-        <button type="button" class="btn" id="scene-play">Play the stop</button>
-        <span class="source" id="eye-source"></span>
-      </div>
+    <aside class="console" id="console" hidden aria-label="How the engine decides">
+      <h2>Inside the confidence engine</h2>
+      <p>Every second at the stop: what the Ear heard, what the Eye read, and what SunoDekho decided.</p>
+      <p class="source" id="eye-source"></p>
       <ol class="log" id="log" aria-live="polite"></ol>
     </aside>
   </div>
