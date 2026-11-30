@@ -71,6 +71,7 @@ async function boot() {
     const text = ui.typedInput.value.trim();
     if (!text) return;
     ui.typedInput.value = "";
+    s.inputMode = "typed";
     unlockAudio();
     handle(text, 1);
   });
@@ -161,13 +162,20 @@ function idleLabel() {
 async function onTap() {
   unlockAudio();
   if (s.busy) { voice.stop(); voice.cancelListening(); return; }
+  s.inputMode = "voice";
   s.paused = false;
   if (!s.greeted) {
     s.greeted = true;
-    s.expecting = "route";
+    s.expecting = "destination";
     await reply("greet");
   }
   await listenOnce();
+}
+
+// After asking a question, listen again only if the rider is speaking. A rider typing or
+// using a braille keyboard answers in the text box instead.
+function maybeListen() {
+  return s.inputMode === "voice" ? listenOnce() : undefined;
 }
 
 async function listenOnce() {
@@ -198,7 +206,7 @@ async function failure(kind) {
   s.failures += 1;
   if (s.failures >= 2 && s.expecting !== "yes_no" && !s.trip) {
     s.failures = 0;
-    await reply("spell", {}, { state: "error", feel: "error" });
+    await reply(s.expecting === "route" ? "spell" : "unknown_place", {}, { state: "error", feel: "error" });
   } else {
     await reply(kind, {}, { state: "error", feel: "error" });
   }
@@ -210,7 +218,7 @@ async function handle(said, confidence = 1) {
   setState("thinking");
   let r;
   try {
-    r = await getJSON("/api/understand", { text: said, lang: s.lang, expecting: s.expecting, route: s.pending.route });
+    r = await getJSON("/api/understand", { text: said, lang: s.lang, expecting: s.expecting, route: s.pending.route, origin: sceneData.stop });
   } catch {
     return reply("no_network", {}, { state: "error", feel: "error" });
   }
@@ -235,15 +243,15 @@ async function handle(said, confidence = 1) {
       return reply("didnt_understand");
     case "no":
       s.pending = r.route ? { route: r.route } : {};
-      if (r.route) return collect(r);
-      s.expecting = "route";
-      return reply("ask_route").then(listenOnce);
+      if (r.route || r.destination) return collect(r);
+      s.expecting = "destination";
+      return reply("ask_dest").then(maybeListen);
     case "change_route":
       s.pending = { route: r.route, destination: r.destination || s.trip?.destination };
       return collect({ ...r, destination: s.pending.destination });
     case "set_trip": return collect(r);
     default:
-      return failure("didnt_understand");
+      return failure(s.expecting === "destination" ? "unknown_place" : "didnt_understand");
   }
 }
 
@@ -251,22 +259,47 @@ async function collect(r) {
   s.failures = 0;
   if (r.route) s.pending.route = r.route;
   if (r.destination) s.pending.destination = r.destination;
+  const origin = sceneData.stop;
+  let suggested = false;
+
+  if (s.pending.destination === origin) {
+    s.pending = {};
+    s.expecting = "destination";
+    return reply("already_here", { origin: stopName(origin) }).then(maybeListen);
+  }
+  if (r.route_known === false) {
+    s.pending = {};
+    s.expecting = "destination";
+    return reply("unknown_route", { route: r.route });
+  }
+  if (!s.pending.destination) {
+    s.expecting = "destination";
+    return reply("ask_dest").then(maybeListen);
+  }
+  if (!s.pending.route) {
+    // The rider named a place, not a bus. Find the bus that goes there from here.
+    const options = r.suggested_routes ?? [];
+    if (!options.length) {
+      s.pending = {};
+      s.expecting = "destination";
+      return reply("unknown_place", {}, { state: "error", feel: "error" });
+    }
+    s.pending.route = options[0];
+    suggested = true;
+  }
+
   const { route, destination } = s.pending;
-
-  if (!route) { s.expecting = "route"; return reply("ask_route").then(listenOnce); }
-  if (r.route_known === false) { s.pending = {}; s.expecting = "route"; return reply("unknown_route", { route }); }
-  if (!destination) { s.expecting = "destination"; return reply("ask_dest").then(listenOnce); }
-
-  const plan = await getJSON("/api/plan", { route, destination, origin: sceneData.stop });
+  const plan = await getJSON("/api/plan", { route, destination, origin });
   if (!plan.ok) {
-    s.pending = { route };
+    s.pending = {};
     s.expecting = "destination";
     return reply(plan.reason, { route, dest: stopName(destination) }, { state: "error", feel: "error" });
   }
   s.pending.trip = plan.trip;
   s.expecting = "yes_no";
-  await reply("confirm", { route: plan.trip.route, dest: stopName(destination) });
-  return listenOnce();
+  await reply(suggested ? "confirm_suggest" : "confirm",
+    { route: plan.trip.route, dest: stopName(destination), origin: stopName(origin) });
+  return maybeListen();
 }
 
 async function confirmTrip() {

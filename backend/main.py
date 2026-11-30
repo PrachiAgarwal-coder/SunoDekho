@@ -66,6 +66,7 @@ class UnderstandIn(BaseModel):
     lang: str = "hi"
     expecting: str | None = None  # "yes_no" | "destination" | "route" | None
     route: str | None = None  # route already known from an earlier turn
+    origin: str | None = None  # the stop the rider is at
 
 
 @app.post("/api/understand")
@@ -88,6 +89,20 @@ async def understand(body: UnderstandIn) -> dict:
         result["route"] = display(body.route)
         result["route_known"] = data is not None
         result["intent"] = "set_trip"
+
+    # Most riders know where they are going, not the bus number. Find the place, then the bus.
+    if not route and result["intent"] in ("set_trip", "unknown"):
+        for r in transit.known_routes():
+            destination = transit.match_stop(body.text, transit.load_route(r))
+            if destination:
+                result.update(intent="set_trip", destination=destination,
+                              at_origin=destination == body.origin)
+                if body.origin:
+                    result["suggested_routes"] = [
+                        display(x) for x in transit.known_routes()
+                        if transit.plan_trip(x, body.origin, destination)
+                    ]
+                break
 
     if result["intent"] == "unknown" and config.has_sarvam():
         stops = sorted({s["name"] for r in transit.known_routes()

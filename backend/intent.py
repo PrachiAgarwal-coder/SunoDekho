@@ -90,4 +90,5 @@ def parse(text: str, expecting: str | None = None) -> dict:
 
     if route:
         return {"intent": "set_trip", "route": route}
+    # No route said: the API looks for a place name and suggests the bus.
     return {"intent": "set_trip"} if expecting == "destination" else {"intent": "unknown"}

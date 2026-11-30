@@ -2,7 +2,7 @@
 
 **A voice companion that helps blind and visually impaired commuters catch the right BMTC bus in Bengaluru.**
 
-Today a blind commuter at a bus stop asks strangers *"Yeh kaunsi bus hai?"* and hopes someone answers before the bus leaves. SunoDekho ("listen, look") runs on the phone they already own. They tell it their bus and destination in Hindi, Kannada, Tamil or English. It listens to the stop's announcements, reads the route boards of arriving buses through the camera, and speaks only when two independent signals agree:
+Today a blind commuter at a bus stop asks strangers *"Yeh kaunsi bus hai?"* and hopes someone answers before the bus leaves. SunoDekho ("listen, look") runs on the phone they already own. They tell it where they want to go in Hindi, Kannada, Tamil or English; they don't need to know the bus number. It listens to the stop's announcements, reads the route boards of arriving buses through the camera, and speaks only when two independent signals agree:
 
 > "500-D. 2 o'clock. 10 steps. Front door."
 
@@ -21,8 +21,8 @@ Then open **http://localhost:3000** in Chrome. No `.env` file and no API keys ar
 
 ### Try the flow
 
-1. Tap anywhere on the screen (or press Enter in the text box) and say *"Mujhe 500D se Silk Board jaana hai"*. You can also type it, or use a braille keyboard in the text box.
-2. SunoDekho reads it back: *"500-D, Central Silk Board तक। सही है?"* Say *"haan"*.
+1. Tap anywhere on the screen and say where you want to go: *"Mujhe Silk Board jaana hai"*. No bus number needed. You can also type it, or use a braille keyboard in the text box. (The demo puts you at Marathahalli Multiplex. If you say Marathahalli, it tells you you're already there.)
+2. SunoDekho finds the bus: *"Marathahalli Multiplex से Central Silk Board के लिए 500-D लीजिए। इसका इंतज़ार करूँ?"* Say *"haan"*. If you already know the bus, say it too: *"500D se Silk Board"*.
 3. The stop starts playing: an announcement, then a 500-DG (similar number, not yours), then a 500-D going the wrong way, then a bus whose board can't be read, then your 500-D. Listen to what SunoDekho says for each.
 4. When it confirms your bus, say *"main bus mein hoon"*. It follows the real 500-D stop list and tells you before Central Silk Board.
 

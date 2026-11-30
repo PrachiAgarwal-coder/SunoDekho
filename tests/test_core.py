@@ -114,3 +114,16 @@ def test_bus_arriving_or_leaving_stays_silent():
 def test_ear_and_eye_disagree_trusts_the_eye():
     other = {**ours, "route": "201-G", "headsign": "Banashankari"}
     assert fusion.decide("500D", SILK, [other, other, other], True, 1)["key"] == "disagree"
+
+
+def test_rider_can_name_a_place_without_a_bus_number():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+
+    client = TestClient(app)
+    ask = lambda text: client.post("/api/understand", json={
+        "text": text, "lang": "hi", "expecting": "destination", "origin": "Marathahalli Multiplex"}).json()
+    r = ask("mujhe silk board jaana hai")
+    assert r["destination"] == "Central Silk Board" and r["suggested_routes"] == ["500-D"]
+    assert ask("mujhe marathahalli jaana hai")["at_origin"] is True
+    assert ask("mujhe koramangala jaana hai").get("destination") is None
