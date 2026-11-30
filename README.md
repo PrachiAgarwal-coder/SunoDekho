@@ -49,7 +49,7 @@ Open the `https://….lhr.life` link it prints on your phone in Chrome (Android)
 
 1. Tap anywhere on the screen and say where you want to go: *"Mujhe Silk Board jaana hai"*. No bus number needed. You can also type it, or use a braille keyboard in the text box. (The demo puts you at the Tin Factory stop; Marathahalli, Silk Board, Bellandur, HSR and the other stops towards Silk Board all work.)
 2. SunoDekho finds the bus: *"Tin Factory से Central Silk Board के लिए 500-D लीजिए। इसका इंतज़ार करूँ?"* Say *"haan"*. If you already know the bus, say it too: *"500D se Silk Board"*.
-3. The stop starts playing: an announcement, then a 500-DG (similar number, not yours), then a 500-D going the wrong way, then a bus whose board can't be read, then your 500-D. Listen to what SunoDekho says for each.
+3. The stop starts playing: an announcement, then a 500-DG (similar number, not yours), then a 335-E right after your bus was announced (it trusts the camera over the speaker), then a 500-D going the wrong way, then a bus whose board can't be read, then your 500-D. Listen to what SunoDekho says for each.
 4. When it confirms your bus, say *"main bus mein hoon"*. It follows the real 500-D stop list and tells you before Central Silk Board.
 
 Anytime commands: *"phir se bolo"* (repeat), *"meri bus kahan hai"* (ETA), *"abhi kya announce hua"* (replay the announcement), *"ruko"* (pause), *"English mein bolo"* / *"Kannadadalli heli"* / *"Tamizhla pesu"* (switch language). The language button at the top also cycles Hindi, English, Kannada and Tamil.
