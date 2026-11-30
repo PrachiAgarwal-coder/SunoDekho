@@ -11,7 +11,7 @@ Built for **India Runs on Voice** (Scaler × Wispr Flow), theme *Everyday access
 | | |
 |---|---|
 | ▶ **Demo video (3 min)** | `DEMO_VIDEO_LINK` |
-| 🌐 **Try it live, no keys needed** | `LIVE_LINK` (open `/?demo=1` for the full bus-stop demo) |
+| 🌐 **Try it live, no keys needed** | **https://sunodekho.onrender.com/?demo=1** (free server: the first visit can take ~50 s to wake up) |
 | 🖥 **Run it yourself** | `docker compose up --build` → http://localhost:3000/?demo=1 |
 
 ## The problem
