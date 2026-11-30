@@ -3,10 +3,14 @@
 //   Browser (no key): Web Speech API recognition and speechSynthesis
 // Either way listen() resolves to {text, confidence} or {error: "silence"|"network"|"permission"|"unsupported"}.
 
+import { audioContext } from "./feedback.js";
+
 const SILENCE_MS = 5000;
+const TTS_TIMEOUT_MS = 7000;
 
 export function createVoice({ sarvam, bcp47, onInterim, onLevel }) {
   let currentAudio = null;
+  let currentSource = null;
   let activeRecognition = null;
   let micStream = null;
 
@@ -17,25 +21,46 @@ export function createVoice({ sarvam, bcp47, onInterim, onLevel }) {
     const spoken = text.replace(/(\d)-([A-Z])/g, "$1 $2"); // "500-D" reads as "500 D"
     if (sarvam) {
       try {
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), TTS_TIMEOUT_MS);
         const res = await fetch("/api/tts", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: spoken, lang }),
+          body: JSON.stringify({ text: spoken, lang }), signal: abort.signal,
         });
+        clearTimeout(timer);
         if (res.ok) {
           const { audio_b64 } = await res.json();
-          await playAudio(`data:audio/wav;base64,${audio_b64}`);
-          return;
+          if (await playWav(audio_b64)) return;
         }
-      } catch { /* fall through to the browser voice */ }
+      } catch { /* slow or offline: use the phone's own voice */ }
     }
     await browserSpeak(spoken, lang);
   }
 
-  function playAudio(src) {
+  // Plays through the audio channel the rider's tap opened, so no browser blocks it.
+  // Returns false if it could not play, so the caller can fall back to the browser voice.
+  async function playWav(b64) {
+    const ctx = audioContext();
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    if (ctx && ctx.state !== "closed") {
+      try {
+        if (ctx.state === "suspended") await ctx.resume();
+        const buffer = await ctx.decodeAudioData(bytes.buffer.slice(0));
+        return await new Promise((resolve) => {
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          src.connect(ctx.destination);
+          src.onended = () => { if (currentSource === src) currentSource = null; resolve(true); };
+          currentSource = src;
+          src.start(0);
+        });
+      } catch { /* try the plain audio element */ }
+    }
     return new Promise((resolve) => {
-      currentAudio = new Audio(src);
-      currentAudio.onended = currentAudio.onerror = () => { currentAudio = null; resolve(); };
-      currentAudio.play().catch(() => resolve());
+      currentAudio = new Audio(`data:audio/wav;base64,${b64}`);
+      currentAudio.onended = () => { currentAudio = null; resolve(true); };
+      currentAudio.onerror = () => { currentAudio = null; resolve(false); };
+      currentAudio.play().catch(() => resolve(false));
     });
   }
 
@@ -59,6 +84,7 @@ export function createVoice({ sarvam, bcp47, onInterim, onLevel }) {
   function stop() {
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    if (currentSource) { try { currentSource.stop(); } catch {} currentSource = null; }
   }
 
   // ---------- listening ----------

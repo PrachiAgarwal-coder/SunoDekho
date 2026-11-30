@@ -13,10 +13,24 @@ let haptics = true;
 
 export function setHaptics(on) { haptics = on; }
 
+// Called on every tap. Browsers only allow sound after a touch, so this one audio channel is
+// opened by the tap and every voice line plays through it later, even after a network wait.
+let speechPrimed = false;
 export function unlockAudio() {
-  ctx ??= new AudioContext();
+  ctx ??= new (window.AudioContext || window.webkitAudioContext)();
   if (ctx.state === "suspended") ctx.resume();
+  const silent = ctx.createBuffer(1, 1, 22050);
+  const src = ctx.createBufferSource();
+  src.buffer = silent;
+  src.connect(ctx.destination);
+  src.start(0);
+  if (!speechPrimed && "speechSynthesis" in window) {
+    speechPrimed = true;
+    speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+  }
 }
+
+export function audioContext() { return ctx; }
 
 function tone(freq, start, length, gain = 0.12, type = "sine") {
   if (!ctx) return;
