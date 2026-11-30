@@ -205,7 +205,7 @@ async def tts(body: TtsIn):
 class TranslateIn(BaseModel):
     text: str
     target: str
-    source: str = "auto"
+    source: str = "en"
 
 
 @app.post("/api/translate")

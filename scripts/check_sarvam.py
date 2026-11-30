@@ -50,7 +50,7 @@ async def main():
         print(f"     {translated!r}")
 
     raw = await check("Chat model reachable",
-                      sarvam.chat([{"role": "user", "content": "Reply with the word OK."}], max_tokens=20))
+                      sarvam.chat([{"role": "user", "content": "Reply with the word OK."}], max_tokens=50))
     if raw:
         print(f"     {raw!r}")
 

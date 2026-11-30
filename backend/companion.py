@@ -78,7 +78,7 @@ async def respond(text: str, lang: str, history: list[dict], state: dict) -> dic
             messages.append({"role": turn["role"], "content": turn["content"][:400]})
     messages.append({"role": "user", "content": text})
 
-    raw = await sarvam.chat(messages, max_tokens=300)
+    raw = await sarvam.chat(messages, max_tokens=400)
     out = _parse(raw)
     return validate(out, state)
 

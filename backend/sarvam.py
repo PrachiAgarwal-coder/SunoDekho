@@ -62,12 +62,17 @@ async def text_to_speech(text: str, lang: str) -> str:
     return audios[0]
 
 
-async def translate(text: str, target_lang: str, source_lang: str = "auto") -> str:
+async def translate(text: str, target_lang: str, source_lang: str = "en") -> str:
+    # sarvam-translate:v1 needs an explicit source language ("auto" is rejected).
+    if source_lang in ("auto", "", None):
+        source_lang = "en"
+    if source_lang == target_lang:
+        return text
     data = await _post(
         "translate",
         json={
             "input": text,
-            "source_language_code": source_lang if source_lang == "auto" else BCP47.get(source_lang, "en-IN"),
+            "source_language_code": BCP47.get(source_lang, "en-IN"),
             "target_language_code": BCP47.get(target_lang, "en-IN"),
             "model": "sarvam-translate:v1",
         },
@@ -75,13 +80,17 @@ async def translate(text: str, target_lang: str, source_lang: str = "auto") -> s
     return data.get("translated_text", text)
 
 
-async def chat(messages: list[dict], max_tokens: int = 300, temperature: float = 0.4) -> str:
+def _chat_body(messages: list[dict], max_tokens: int, temperature: float) -> dict:
+    # sarvam-105b reasons before answering by default; on a short max_tokens the reasoning
+    # uses up the budget and the reply comes back empty. A voice companion needs fast, short
+    # answers, so reasoning is turned off (null). sarvam-105b-conversations ignores it.
+    return {"model": config.SARVAM_CHAT_MODEL, "messages": messages,
+            "temperature": temperature, "max_tokens": max_tokens, "reasoning_effort": None}
+
+
+async def chat(messages: list[dict], max_tokens: int = 400, temperature: float = 0.4) -> str:
     """OpenAI-style chat completion. Returns the assistant text with any <think> block removed."""
-    data = await _post(
-        "v1/chat/completions",
-        json={"model": config.SARVAM_CHAT_MODEL, "messages": messages,
-              "temperature": temperature, "max_tokens": max_tokens},
-    )
+    data = await _post("v1/chat/completions", json=_chat_body(messages, max_tokens, temperature))
     try:
         content = data["choices"][0]["message"].get("content") or ""
     except (KeyError, IndexError) as exc:
@@ -105,15 +114,11 @@ async def extract_intent(utterance: str, known_stops: list[str]) -> dict:
     )
     data = await _post(
         "v1/chat/completions",
-        json={
-            "model": config.SARVAM_CHAT_MODEL,
-            "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": utterance}],
-            "temperature": 0,
-            "max_tokens": 200,
-        },
+        json=_chat_body([{"role": "system", "content": prompt}, {"role": "user", "content": utterance}],
+                        max_tokens=200, temperature=0),
     )
     try:
-        content = data["choices"][0]["message"]["content"]
+        content = data["choices"][0]["message"].get("content") or ""
         start, end = content.find("{"), content.rfind("}")
         return json.loads(content[start : end + 1])
     except (KeyError, IndexError, ValueError):
