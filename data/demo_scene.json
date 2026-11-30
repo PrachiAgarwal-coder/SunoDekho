@@ -1,12 +1,12 @@
 {
-  "about": "A simulated 30-second morning at the Tin Factory stop: a similar number, a different route right after the announcement, the right number going the wrong way, an unreadable board, then the rider's bus. Each frame lists the buses the camera can see that second.",
+  "about": "A simulated 30-second morning at the Tin Factory stop, with sound: a station announcement, buses pulling in, conductors calling out. A similar number, a different route, the right number going the wrong way, an unreadable board (the conductor calls your bus), then your bus.",
   "stop": "Tin Factory",
   "video": "bus_video.mp4",
   "announcement_audio": "announcement.mp3",
   "eta_start_minutes": 6,
   "eta_minutes_per_second": 0.22,
   "announcement": {
-    "t": 4,
+    "t": 5,
     "lang": "en",
     "text": "Kind attention please. Route 500-D to Central Silk Board will arrive shortly at Tin Factory.",
     "routes": [
@@ -40,7 +40,14 @@
     },
     {
       "t": 6,
-      "buses": []
+      "buses": [
+        {
+          "route": "500-DG",
+          "headsign": "Central Silk Board",
+          "position": "left",
+          "size": "medium"
+        }
+      ]
     },
     {
       "t": 7,
@@ -60,20 +67,13 @@
           "route": "500-DG",
           "headsign": "Central Silk Board",
           "position": "left",
-          "size": "medium"
+          "size": "large"
         }
       ]
     },
     {
       "t": 9,
-      "buses": [
-        {
-          "route": "500-DG",
-          "headsign": "Central Silk Board",
-          "position": "left",
-          "size": "large"
-        }
-      ]
+      "buses": []
     },
     {
       "t": 10,
@@ -122,7 +122,14 @@
     },
     {
       "t": 16,
-      "buses": []
+      "buses": [
+        {
+          "route": "500-D",
+          "headsign": "Hebbala",
+          "position": "left",
+          "size": "large"
+        }
+      ]
     },
     {
       "t": 17,
@@ -148,14 +155,7 @@
     },
     {
       "t": 19,
-      "buses": [
-        {
-          "route": "500-D",
-          "headsign": "Hebbala",
-          "position": "left",
-          "size": "large"
-        }
-      ]
+      "buses": []
     },
     {
       "t": 20,
@@ -163,7 +163,14 @@
     },
     {
       "t": 21,
-      "buses": []
+      "buses": [
+        {
+          "route": null,
+          "headsign": null,
+          "position": "right",
+          "size": "small"
+        }
+      ]
     },
     {
       "t": 22,
@@ -241,6 +248,68 @@
           "size": "large"
         }
       ]
+    }
+  ],
+  "sounds": [
+    {
+      "t": 0,
+      "kind": "chime"
+    },
+    {
+      "t": 0,
+      "kind": "pa",
+      "lang": "en",
+      "speaker": "priya",
+      "text": "Kind attention please. Route 500-D to Central Silk Board will arrive shortly at Tin Factory."
+    },
+    {
+      "t": 6,
+      "kind": "bus"
+    },
+    {
+      "t": 7,
+      "kind": "conductor",
+      "lang": "hi",
+      "speaker": "rahul",
+      "text": "पाँच सौ डी जी! सिल्क बोर्ड, सिल्क बोर्ड!",
+      "routes": [
+        "500-DG"
+      ]
+    },
+    {
+      "t": 11,
+      "kind": "bus"
+    },
+    {
+      "t": 16,
+      "kind": "bus"
+    },
+    {
+      "t": 17,
+      "kind": "conductor",
+      "lang": "hi",
+      "speaker": "rahul",
+      "text": "हेब्बाल, हेब्बाल, हेब्बाल!",
+      "routes": []
+    },
+    {
+      "t": 21,
+      "kind": "horn"
+    },
+    {
+      "t": 22,
+      "kind": "conductor",
+      "lang": "hi",
+      "speaker": "rahul",
+      "text": "पाँच सौ डी! मराठाहल्ली, सिल्क बोर्ड! सिल्क बोर्ड!",
+      "routes": [
+        "500-D"
+      ],
+      "ours": true
+    },
+    {
+      "t": 24,
+      "kind": "bus"
     }
   ]
 }

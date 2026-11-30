@@ -58,3 +58,38 @@ export function signal(kind) {
   if (haptics && navigator.vibrate && PATTERNS[kind]) navigator.vibrate(PATTERNS[kind]);
   SOUNDS[kind]?.();
 }
+
+
+// ---------- the demo stop's own sounds: a station chime, a bus pulling in, a horn ----------
+function noise(seconds) {
+  const buf = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  return src;
+}
+
+export function stopSound(kind) {
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  if (kind === "chime") {
+    tone(659, 0, 0.6, 0.12); tone(523, 0.55, 0.9, 0.12);
+  } else if (kind === "horn") {
+    tone(392, 0, 0.55, 0.05, "square"); tone(494, 0, 0.55, 0.04, "square");
+  } else if (kind === "bus") {
+    // a diesel rumble that swells as the bus pulls in, then the air brakes
+    const rumble = noise(3.2);
+    const low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 160;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.5, now + 1.8); g.gain.linearRampToValueAtTime(0, now + 3.2);
+    rumble.connect(low).connect(g).connect(ctx.destination);
+    rumble.start(now);
+    const hiss = noise(0.9);
+    const high = ctx.createBiquadFilter(); high.type = "highpass"; high.frequency.value = 3000;
+    const hg = ctx.createGain();
+    hg.gain.setValueAtTime(0, now + 2.3); hg.gain.linearRampToValueAtTime(0.18, now + 2.4); hg.gain.exponentialRampToValueAtTime(0.001, now + 3.2);
+    hiss.connect(high).connect(hg).connect(ctx.destination);
+    hiss.start(now + 2.3);
+  }
+}

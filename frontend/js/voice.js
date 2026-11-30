@@ -199,3 +199,35 @@ export async function toWav16k(blob) {
   pcm.forEach((s, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 0x7fff, true));
   return new Blob([view], { type: "audio/wav" });
 }
+
+// A voice that belongs to the bus stop, not to SunoDekho: the announcer and the conductors.
+// It plays alongside SunoDekho and is never cut off by it.
+export async function speakAsStop(text, lang, speaker, { sarvam, bcp47 }) {
+  if (sarvam) {
+    try {
+      const res = await fetch("/api/tts", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, lang, speaker }),
+      });
+      const ctx = audioContext();
+      if (res.ok && ctx) {
+        const { audio_b64 } = await res.json();
+        const bytes = Uint8Array.from(atob(audio_b64), (c) => c.charCodeAt(0));
+        const buffer = await ctx.decodeAudioData(bytes.buffer.slice(0));
+        const src = ctx.createBufferSource();
+        const g = ctx.createGain();
+        g.gain.value = 0.8;
+        src.buffer = buffer;
+        src.connect(g).connect(ctx.destination);
+        src.start(0);
+        return;
+      }
+    } catch { /* fall back to the phone voice */ }
+  }
+  if ("speechSynthesis" in window) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = bcp47[lang] || "en-IN";
+    u.rate = 1.1;
+    speechSynthesis.speak(u);
+  }
+}

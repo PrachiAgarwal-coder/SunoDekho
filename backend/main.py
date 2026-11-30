@@ -225,6 +225,7 @@ async def stt(audio: UploadFile = File(...)):
 class TtsIn(BaseModel):
     text: str
     lang: str = "hi"
+    speaker: str | None = None  # the demo stop's announcer and conductor use their own voices
 
 
 @app.post("/api/tts")
@@ -232,7 +233,7 @@ async def tts(body: TtsIn):
     if not config.has_sarvam():
         return key_not_set("sarvam")
     try:
-        return {"audio_b64": await sarvam.text_to_speech(body.text, body.lang), "format": "wav"}
+        return {"audio_b64": await sarvam.text_to_speech(body.text, body.lang, body.speaker), "format": "wav"}
     except sarvam.SarvamError as exc:
         return service_failed("sarvam", str(exc))
 

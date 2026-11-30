@@ -45,7 +45,13 @@ async def speech_to_text(audio: bytes, filename: str = "speech.wav", mime: str =
     return {"transcript": data.get("transcript", ""), "language_code": data.get("language_code")}
 
 
-async def text_to_speech(text: str, lang: str) -> str:
+SPEAKERS = {"aditya", "ritu", "priya", "neha", "rahul", "pooja", "rohan", "simran", "kavya", "amit", "dev", "ishita",
+            "shreya", "ratan", "varun", "manan", "sumit", "roopa", "kabir", "aayan", "shubh", "ashutosh", "advait",
+            "anand", "tanya", "tarun", "sunny", "mani", "gokul", "vijay", "shruti", "suhani", "mohit", "kavitha",
+            "rehan", "soham", "rupali"}
+
+
+async def text_to_speech(text: str, lang: str, speaker: str | None = None) -> str:
     """Returns base64-encoded WAV audio."""
     body = {
         "text": text[:2500],
@@ -53,7 +59,9 @@ async def text_to_speech(text: str, lang: str) -> str:
         "model": config.SARVAM_TTS_MODEL,
         "pace": 1.1,
     }
-    if config.SARVAM_TTS_SPEAKER:
+    if speaker in SPEAKERS:
+        body["speaker"] = speaker
+    elif config.SARVAM_TTS_SPEAKER:
         body["speaker"] = config.SARVAM_TTS_SPEAKER
     data = await _post("text-to-speech", json=body)
     audios = data.get("audios") or []

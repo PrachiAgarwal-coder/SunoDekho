@@ -81,10 +81,10 @@ M = {
         "ta": "சுனோ தேகோ! உங்கள் {route} வருகிறது, சுமார் {eta} நிமிடம்.",
     },
     "bus_here": {
-        "en": "{route}. {clock} o'clock. {steps} steps. Front door.",
-        "hi": "{route}. {clock} बजे की तरफ़। {steps} कदम। आगे का दरवाज़ा।",
-        "kn": "{route}. {clock} ಗಂಟೆ ದಿಕ್ಕು. {steps} ಹೆಜ್ಜೆ. ಮುಂದಿನ ಬಾಗಿಲು.",
-        "ta": "{route}. {clock} மணி திசை. {steps} அடி. முன் கதவு.",
+        "en": "SunoDekho! Your bus is here. {route}, at {clock} o'clock, {steps} steps away. Front door.",
+        "hi": "सुनो देखो! आपकी बस आ गई है। {route}, {clock} बजे की तरफ़, {steps} कदम। आगे का दरवाज़ा।",
+        "kn": "ಸುನೋ ದೇಖೋ! ನಿಮ್ಮ ಬಸ್ ಬಂತು. {route}, {clock} ಗಂಟೆ ದಿಕ್ಕು, {steps} ಹೆಜ್ಜೆ. ಮುಂದಿನ ಬಾಗಿಲು.",
+        "ta": "சுனோ தேகோ! உங்கள் பஸ் வந்துவிட்டது. {route}, {clock} மணி திசை, {steps} அடி. முன் கதவு.",
     },
     "other_bus": {"en": "{seen}.", "hi": "{seen}।", "kn": "{seen}.", "ta": "{seen}."},
     "similar": {

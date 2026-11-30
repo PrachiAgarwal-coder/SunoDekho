@@ -3,9 +3,9 @@
 // Two modes share one flow: "live" uses the phone's GPS, microphone and camera; "demo" plays the
 // recorded Tin Factory stop. The confidence engine on the server decides in both.
 
-import { createVoice } from "./voice.js";
+import { createVoice, speakAsStop } from "./voice.js";
 import { createScene } from "./scene.js";
-import { signal, unlockAudio, setHaptics } from "./feedback.js";
+import { signal, unlockAudio, setHaptics, stopSound } from "./feedback.js";
 import { settings, journal, clock, mapLink, caregiverMessage, whatsappLink, getLastFix } from "./store.js";
 import { createLocator, createEar, createEye, distanceM } from "./live.js";
 
@@ -450,8 +450,16 @@ async function handle(said, heardLang) {
     return maybeListen();
   }
 
+  // Clear requests (a place, yes or no, a command) are understood instantly by rules, in any
+  // script or spelling. The companion model handles everything else: small talk, odd phrasing.
+  let r = null;
+  try {
+    r = await getJSON("/api/understand", { text: said, lang: s.lang, expecting: s.expecting, route: s.pending.route, origin: s.origin });
+  } catch { /* fall through */ }
+  const CLEAR = ["set_trip", "yes", "no", "change_route", "switch_language", "repeat", "pause", "where_is_bus", "what_was_announced", "on_board", "silence"];
+  if (r && CLEAR.includes(r.intent)) return handleWithRules(said, r);
   if (status.sarvam && !s.companionDown && (await converse(said))) return;
-  return handleWithRules(said);
+  return handleWithRules(said, r);
 }
 
 // The companion holds a natural conversation; the code checks every action it proposes.
@@ -505,13 +513,15 @@ async function converse(said) {
   return true;
 }
 
-async function handleWithRules(said) {
+async function handleWithRules(said, known = null) {
   remember("user", said);
-  let r;
-  try {
-    r = await getJSON("/api/understand", { text: said, lang: s.lang, expecting: s.expecting, route: s.pending.route, origin: s.origin });
-  } catch {
-    return reply("no_network", {}, { state: "error", feel: "error" });
+  let r = known;
+  if (!r) {
+    try {
+      r = await getJSON("/api/understand", { text: said, lang: s.lang, expecting: s.expecting, route: s.pending.route, origin: s.origin });
+    } catch {
+      return reply("no_network", {}, { state: "error", feel: "error" });
+    }
   }
   if (r.detected_lang && r.detected_lang !== s.lang && LANG_ORDER.includes(r.detected_lang)) setLang(r.detected_lang);
 
@@ -656,6 +666,7 @@ function startWaiting() {
 
 function startDemoStop() {
   if (!s.trip || s.phase !== "waiting") return;
+  playedSounds.clear();
   ui.play.hidden = true;
   s.frames = [];
   s.lastSpokenBus = null;
@@ -710,13 +721,30 @@ function onAnnouncement(ann) {
   setLamps({ ear: true });
   ui.lampSub.ear.textContent = `heard ${s.trip.route}`;
   journal.add("announce", `Announcement heard: ${s.trip.route}`);
-  addFeed("ear", s.trip.route, "Announced: your bus is coming", `Ear · "${ann.text.slice(0, 70)}${ann.text.length > 70 ? "…" : ""}"`);
+  addFeed("ear", s.trip.route, ann.conductor ? "Conductor is calling your bus" : "Announced: your bus is coming", `Ear · "${ann.text.slice(0, 70)}${ann.text.length > 70 ? "…" : ""}"`);
   if (!s.paused) reply("announced", { route: s.trip.route, eta: Math.max(1, Math.ceil(s.eta ?? 1)) }, { feel: "notice", queue: true });
+}
+
+const playedSounds = new Set();
+
+function playStopSounds(t) {
+  for (const [i, e] of (sceneData.sounds ?? []).entries()) {
+    if (e.t !== t || playedSounds.has(i)) continue;
+    playedSounds.add(i);
+    if (e.kind === "pa") speakAsStop(e.text, e.lang, e.speaker, status);
+    else if (e.kind === "conductor") {
+      stopSound("horn");
+      setTimeout(() => speakAsStop(e.text, e.lang, e.speaker, status), 400);
+      log("ear", `Conductor: "${e.text}"`, t);
+      if (e.ours) onAnnouncement({ text: e.text, lang: e.lang, routes: e.routes, conductor: true });
+    } else stopSound(e.kind);
+  }
 }
 
 async function onBuses(buses, t) {
   if (s.phase !== "waiting") return;
   if (settings.mode === "demo" && t !== undefined) {
+    playStopSounds(t);
     s.eta = Math.max(0, sceneData.eta_start_minutes - t * sceneData.eta_minutes_per_second);
     ui.lampSub.eta.textContent = `${Math.max(1, Math.ceil(s.eta))} min`;
     setLamps({ eta: s.eta <= 2 });
