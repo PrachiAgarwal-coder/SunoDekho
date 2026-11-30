@@ -89,6 +89,8 @@
               </button>
             </div>
 
+            <ol class="feed" id="feed" aria-label="What SunoDekho noticed" aria-live="polite"></ol>
+
             <div class="lamps" id="lamps" aria-label="Signals">
               <div class="lamp" data-signal="ear"><span class="bulb"><svg class="ic" aria-hidden="true"><use href="#i-ear"/></svg></span><span class="lamp-name">Ear</span><span class="lamp-sub" id="lamp-ear-sub">listening</span></div>
               <div class="lamp" data-signal="eye"><span class="bulb"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></span><span class="lamp-name">Eye</span><span class="lamp-sub" id="lamp-eye-sub">watching</span></div>
@@ -106,7 +108,7 @@
 
           <div class="talk-area" id="talk-area" data-state="idle">
             <button class="talk" id="talk" type="button" aria-describedby="said">
-              <span class="orb" aria-hidden="true"><span class="ring"></span><svg><use href="#i-mic"/></svg></span>
+              <span class="orb" aria-hidden="true"><span class="ring"></span><span class="halo"></span><svg><use href="#i-mic"/></svg><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></span>
               <span class="state" id="state">Tap to talk</span>
             </button>
             <section class="captions" aria-label="Conversation">
@@ -180,6 +182,24 @@
 
         </section>
       </main>
+
+      <section class="arrival" id="arrival" hidden role="alertdialog" aria-labelledby="arr-route" aria-describedby="arr-facts">
+        <p class="arr-top">Your bus is here</p>
+        <p class="arr-route" id="arr-route">500-D</p>
+        <p class="arr-dest" id="arr-dest"></p>
+        <div class="arr-dial" aria-hidden="true">
+          <svg viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="96" class="dial-ring"/>
+            <g class="dial-ticks"></g>
+            <circle cx="110" cy="110" r="10" class="dial-you"/>
+            <g id="arr-arrow" class="dial-arrow"><path d="M110 110 L110 34"/><path d="M96 50 L110 30 L124 50"/></g>
+          </svg>
+        </div>
+        <p class="arr-facts" id="arr-facts"><span id="arr-clock">2 o'clock</span><span><b id="arr-steps">10</b> steps</span><span>Front door</span></p>
+        <p class="arr-agree" id="arr-agree"></p>
+        <button class="btn btn-xl arr-board" id="arr-board" type="button">I'm on the bus</button>
+        <button class="btn btn-ghost" id="arr-close" type="button">Not yet</button>
+      </section>
 
       <nav class="tabs" aria-label="Sections">
         <button type="button" data-tab="ride" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg><span>Ride</span></button>

@@ -5,7 +5,7 @@
 
 const SILENCE_MS = 5000;
 
-export function createVoice({ sarvam, bcp47, onInterim }) {
+export function createVoice({ sarvam, bcp47, onInterim, onLevel }) {
   let currentAudio = null;
   let activeRecognition = null;
   let micStream = null;
@@ -137,10 +137,11 @@ export function createVoice({ sarvam, bcp47, onInterim }) {
         analyser.getFloatTimeDomainData(buf);
         const rms = Math.sqrt(buf.reduce((s, v) => s + v * v, 0) / buf.length);
         const now = performance.now();
+        onLevel?.(rms);
         if (rms > 0.025) { spoke = true; quietSince = now; onInterim?.("…"); }
         const tooQuiet = !spoke && now - started > SILENCE_MS;
         const doneSpeaking = spoke && now - quietSince > 1200;
-        if (tooQuiet || doneSpeaking || now - started > 8000) rec.stop();
+        if (tooQuiet || doneSpeaking || now - started > 8000) { onLevel?.(0); rec.stop(); }
         else requestAnimationFrame(tick);
       };
       tick();

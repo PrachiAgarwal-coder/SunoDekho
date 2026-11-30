@@ -21,6 +21,9 @@ const ui = {
   journey: $("journey"), tripRoute: $("trip-route"), tripDest: $("trip-dest"), tripMeta: $("trip-meta"),
   cam: $("cam"), video: $("video"), sceneSvg: $("scene-svg"), vpTag: $("vp-tag"), clock: $("scene-clock"), play: $("scene-play"),
   lamps: $("lamps"), lampSub: { ear: $("lamp-ear-sub"), eye: $("lamp-eye-sub"), eta: $("lamp-eta-sub") },
+  feed: $("feed"), orb: document.querySelector(".orb"),
+  arrival: $("arrival"), arrRoute: $("arr-route"), arrDest: $("arr-dest"), arrArrow: $("arr-arrow"),
+  arrClock: $("arr-clock"), arrSteps: $("arr-steps"), arrAgree: $("arr-agree"),
   stops: $("stops"), btnOnboard: $("btn-onboard"), btnEnd: $("btn-end"),
   talkArea: $("talk-area"), talk: $("talk"), state: $("state"), heard: $("heard"), said: $("said"),
   typed: $("typed"), typedInput: $("typed-input"),
@@ -70,7 +73,12 @@ async function boot() {
   if (showEngine) settings.save({ mode: "demo" });
   else if (!settings.mode) settings.save({ mode: touch ? "live" : "demo" });
   setHaptics(settings.haptics);
-  voice = createVoice({ sarvam: status.sarvam, bcp47: status.bcp47, onInterim: (t) => (ui.heard.textContent = t) });
+  voice = createVoice({
+    sarvam: status.sarvam, bcp47: status.bcp47,
+    onInterim: (t) => (ui.heard.textContent = t),
+    onLevel: (rms) => ui.orb.style.setProperty("--lvl", Math.min(1, rms * 7).toFixed(3)),
+  });
+  drawDial();
   scene = createScene({
     data: sceneData, video: ui.video, svg: ui.sceneSvg, clock: ui.clock,
     useVision: status.vision, onAnnouncement, onFrame: (t, buses) => onBuses(buses, t), onEnd: () => { log("decide", "The recording ended."); if (s.phase === "waiting") ui.play.hidden = false; },
@@ -340,6 +348,8 @@ function wireRide() {
   ui.play.addEventListener("click", () => { unlockAudio(); startDemoStop(); });
   ui.btnOnboard.addEventListener("click", () => { unlockAudio(); startRide(); });
   ui.btnEnd.addEventListener("click", () => endTrip());
+  $("arr-board").addEventListener("click", () => { unlockAudio(); startRide(); });
+  $("arr-close").addEventListener("click", () => hideArrival());
 }
 
 async function onTap() {
@@ -627,6 +637,7 @@ function startWaiting() {
   ui.lamps.classList.remove("agree");
   ui.app.classList.remove("arrived");
   ui.log.replaceChildren();
+  ui.feed.replaceChildren();
   setState("idle");
   log("decide", `Trip set: ${s.trip.route} towards ${s.trip.headsign}. Watching and listening.`);
 
@@ -699,6 +710,7 @@ function onAnnouncement(ann) {
   setLamps({ ear: true });
   ui.lampSub.ear.textContent = `heard ${s.trip.route}`;
   journal.add("announce", `Announcement heard: ${s.trip.route}`);
+  addFeed("ear", s.trip.route, "Announced: your bus is coming", `Ear · "${ann.text.slice(0, 70)}${ann.text.length > 70 ? "…" : ""}"`);
   if (!s.paused) reply("announced", { route: s.trip.route, eta: Math.max(1, Math.ceil(s.eta ?? 1)) }, { feel: "notice", queue: true });
 }
 
@@ -742,6 +754,11 @@ async function onBuses(buses, t) {
     return arrived(decision);
   }
   log("hold", `${holdReason(decision.key)} Signals: ${lit}.`, t);
+  const seen = decision.bus?.route ? `board reads ${decision.bus.route}${decision.bus.headsign ? ` to ${decision.bus.headsign}` : ""}` : "glare on the board";
+  if (decision.key === "eye_only") addFeed("wait", decision.bus?.route ?? s.trip.route, "Looks like yours. Waiting for a second signal", `Eye · ${seen}`);
+  else if (decision.key !== "other_bus" || decision.bus?.route) {
+    addFeed("no", decision.bus?.route ?? "???", FEED_WHY[decision.key] ?? holdReason(decision.key), `Eye · ${seen}`);
+  }
   if (["similar", "wrong_dir", "cant_read", "disagree"].includes(decision.key)) {
     journal.add("bus", `${holdReason(decision.key)} (${decision.bus?.route ?? "unreadable board"})`);
   }
@@ -769,13 +786,71 @@ async function arrived(decision) {
   journal.add("board", `${s.trip.route} to ${s.trip.headsign} arrived and was confirmed`);
   setTimeout(() => scene.stop(), 2500);
   stopLiveSenses();
+  showArrival(decision);
   await say(text("bus_here", decision.params), { state: "confirmed", feel: "confirmed" });
   setState("confirmed");
+}
+
+// ---------- the moment: full screen, one glance or one sentence is enough ----------
+const FEED_WHY = {
+  similar: "Similar number. Not yours",
+  wrong_dir: "Right number, wrong direction",
+  cant_read: "Can't read the board. Not guessing",
+  disagree: "Announcement said yours, board says otherwise",
+  other_bus: "Different route",
+};
+
+function addFeed(kind, badge, why, how) {
+  const li = document.createElement("li");
+  li.className = kind;
+  li.innerHTML = '<span class="f-badge"></span><span class="f-text"><span class="f-why"></span><span class="f-how"></span></span>';
+  li.querySelector(".f-badge").textContent = badge;
+  li.querySelector(".f-why").textContent = why;
+  li.querySelector(".f-how").textContent = how;
+  ui.feed.prepend(li);
+  while (ui.feed.children.length > 6) ui.feed.lastChild.remove();
+}
+
+function drawDial() {
+  const g = document.querySelector(".dial-ticks");
+  const NS = "http://www.w3.org/2000/svg";
+  for (let h = 1; h <= 12; h++) {
+    const a = (h * 30 - 90) * Math.PI / 180;
+    if (h % 3 === 0) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", 110 + Math.cos(a) * 78); t.setAttribute("y", 115 + Math.sin(a) * 78);
+      t.textContent = h;
+      g.appendChild(t);
+    }
+    const l = document.createElementNS(NS, "line");
+    l.setAttribute("x1", 110 + Math.cos(a) * 92); l.setAttribute("y1", 110 + Math.sin(a) * 92);
+    l.setAttribute("x2", 110 + Math.cos(a) * 99); l.setAttribute("y2", 110 + Math.sin(a) * 99);
+    g.appendChild(l);
+  }
+}
+
+function showArrival(decision) {
+  const p = decision.params;
+  ui.arrRoute.textContent = p.route;
+  ui.arrDest.textContent = `to ${stopName(s.trip.headsign)}`;
+  ui.arrClock.textContent = `${p.clock} o'clock`;
+  ui.arrSteps.textContent = p.steps;
+  const agreed = Object.entries(decision.signals).filter(([, v]) => v).map(([k]) => ({ ear: "Ear", eye: "Eye", eta: "ETA" }[k]));
+  ui.arrAgree.textContent = `Confirmed by ${agreed.join(" + ")}. ${agreed.length} signals agree.`;
+  ui.arrArrow.style.transform = "rotate(0deg)";
+  ui.arrival.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => (ui.arrArrow.style.transform = `rotate(${(p.clock % 12) * 30}deg)`)));
+  $("arr-board").focus();
+}
+
+function hideArrival() {
+  ui.arrival.hidden = true;
 }
 
 // ====================================================================== riding
 async function startRide({ silent = false } = {}) {
   if (!s.trip) return reply("no_trip");
+  hideArrival();
   scene.stop();
   stopLiveSenses();
   clearInterval(s.rideTimer);
@@ -865,6 +940,7 @@ function etaLine() {
 }
 
 function endTrip({ quiet = false } = {}) {
+  hideArrival();
   scene.stop();
   stopLiveSenses();
   clearInterval(s.rideTimer);

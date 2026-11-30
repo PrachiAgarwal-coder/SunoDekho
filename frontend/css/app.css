@@ -58,6 +58,7 @@ button { cursor: pointer; }
   .app { min-height: calc(100dvh - 56px); max-height: calc(100dvh - 56px); max-width: 420px;
          border: 1px solid var(--line); border-radius: 36px; overflow: hidden; position: sticky; top: 28px; }
   .views { overflow-y: auto; }
+  .arrival, .splash { position: absolute; }
 }
 
 /* ---------- top bar ---------- */
@@ -177,6 +178,67 @@ button { cursor: pointer; }
 .view-ride.riding .viewport, .view-ride.riding .lamps, .view-ride.riding .rule { display: none; }
 .view-ride.riding .stops { max-height: none; }
 .journey-actions .btn { flex: 1; }
+
+/* ---------- living orb ---------- */
+.orb { --lvl: 0; }
+.halo { position: absolute; inset: -18px; border-radius: 50%; background: radial-gradient(circle, #ffc72c40 0, transparent 70%);
+        transform: scale(calc(1 + var(--lvl) * 0.9)); opacity: calc(0.25 + var(--lvl)); transition: transform 0.08s linear, opacity 0.08s linear; }
+.bars { position: absolute; bottom: 30px; display: none; gap: 5px; align-items: center; height: 26px; }
+.bars i { width: 5px; height: 100%; border-radius: 3px; background: var(--ground); transform: scaleY(0.25); }
+.talk-area[data-state="speaking"] .orb svg, .talk-area[data-state="listening"] .orb svg { transform: translateY(-14px) scale(0.82); }
+.orb svg { transition: transform 0.3s var(--ease-out); }
+.talk-area[data-state="speaking"] .bars, .talk-area[data-state="listening"] .bars { display: flex; }
+.talk-area[data-state="speaking"] .bars i { animation: talkbar 0.9s ease-in-out infinite; }
+.talk-area[data-state="speaking"] .bars i:nth-child(2) { animation-delay: 0.15s; }
+.talk-area[data-state="speaking"] .bars i:nth-child(3) { animation-delay: 0.3s; }
+.talk-area[data-state="speaking"] .bars i:nth-child(4) { animation-delay: 0.45s; }
+.talk-area[data-state="speaking"] .bars i:nth-child(5) { animation-delay: 0.6s; }
+.talk-area[data-state="listening"] .bars i { transform: scaleY(calc(0.2 + var(--lvl) * 3)); transition: transform 0.08s linear; }
+.talk-area[data-state="listening"] .bars i:nth-child(2n) { transform: scaleY(calc(0.2 + var(--lvl) * 4.5)); }
+@keyframes talkbar { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+.view-ride.on-trip .bars { bottom: 12px; height: 12px; gap: 2px; }
+.view-ride.on-trip .bars i { width: 3px; }
+.view-ride.on-trip .halo { inset: -8px; }
+
+/* ---------- what SunoDekho noticed ---------- */
+.feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.feed:empty { display: none; }
+.feed li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--ground-2);
+           border: 1px solid var(--line); animation: cardIn 0.45s var(--ease-out); }
+.feed li:nth-child(n+4) { display: none; }
+.feed .f-badge { position: relative; flex: none; min-width: 74px; text-align: center; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+                 background: #2b2920; color: var(--ink-2); }
+.feed li.no .f-badge::after { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; background: var(--warn); transform: rotate(-12deg); }
+.feed li.ear .f-badge { background: var(--signal-dim); color: var(--signal); }
+.feed li.no { border-color: #ff8a4c44; }
+.feed .f-text { display: flex; flex-direction: column; min-width: 0; }
+.feed .f-why { font-weight: 700; font-size: 0.98rem; }
+.feed .f-how { font-size: 0.82rem; color: var(--ink-2); }
+@keyframes cardIn { from { opacity: 0; transform: translateY(-10px) scale(0.98); } }
+
+/* ---------- your bus is here ---------- */
+.arrival { position: fixed; inset: 0; z-index: 15; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+           padding: calc(env(safe-area-inset-top) + 20px) 22px calc(env(safe-area-inset-bottom) + 20px); text-align: center;
+           background: radial-gradient(circle at 50% 38%, #1f6b43 0, #0c3a22 45%, #06180e 100%); color: #f2fff7; animation: takeover 0.7s var(--ease-out); }
+.arrival p { margin: 0; }
+.arr-top { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.04em; color: #b9f5d2; }
+.arr-route { font-size: 6.2rem; line-height: 1; font-weight: 700; letter-spacing: -0.02em; color: #fff; text-shadow: 0 0 40px #3ddc8488; animation: pop 0.8s var(--ease-out) 0.1s both; }
+.arr-dest { font-size: 1.2rem; color: #d6f9e4; }
+.arr-dial { width: 210px; height: 210px; margin: 6px 0; }
+.arr-dial svg { width: 100%; height: 100%; overflow: visible; }
+.dial-ring { fill: #ffffff0d; stroke: #3ddc8466; stroke-width: 2; }
+.dial-ticks line { stroke: #b9f5d2; stroke-width: 3; stroke-linecap: round; }
+.dial-ticks text { fill: #b9f5d2; font: 700 15px var(--font); text-anchor: middle; }
+.dial-you { fill: #fff; }
+.dial-arrow { transform-origin: 110px 110px; transition: transform 1.1s var(--ease-out); }
+.dial-arrow path { fill: none; stroke: var(--go); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 10px #3ddc84); }
+.arr-facts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.arr-facts span { padding: 8px 14px; border-radius: 999px; background: #ffffff14; font-weight: 700; font-size: 1.05rem; }
+.arr-agree { font-size: 0.92rem; color: #b9f5d2; }
+.arrival .arr-board { background: var(--go); color: #04180c; border-color: var(--go); margin-top: 10px; }
+.arrival .btn-ghost { color: #b9f5d2; }
+@keyframes takeover { from { opacity: 0; transform: scale(1.04); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } 60% { transform: scale(1.06); } }
 
 /* ---------- typed / braille ---------- */
 .typed { display: flex; gap: 8px; }
