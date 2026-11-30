@@ -6,9 +6,8 @@ const JOURNAL_KEY = "sd-journal";
 const JOURNAL_LIMIT = 300;
 
 const DEFAULTS = {
-  onboarded: false,
   lang: "hi",
-  mode: "demo",          // "live": GPS, microphone, camera | "demo": the recorded Tin Factory stop
+  mode: null,            // "live": GPS, microphone, camera | "demo": the recorded Tin Factory stop
   haptics: true,
   caregiverName: "",
   caregiverPhone: "",

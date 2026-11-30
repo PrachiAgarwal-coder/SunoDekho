@@ -15,7 +15,7 @@ const showEngine = params.has("demo");
 const LANG_ORDER = ["hi", "en", "kn", "ta"];
 
 const ui = {
-  app: $("app"), onboarding: $("onboarding"), notice: $("notice"),
+  app: $("app"), splash: $("splash"), notice: $("notice"),
   modeChip: $("mode-chip"), lang: $("lang"), langName: $("lang-name"),
   rideView: $("view-ride"), whereLabel: $("where-label"), whereName: $("where-name"), picker: $("stop-picker"),
   journey: $("journey"), tripRoute: $("trip-route"), tripDest: $("trip-dest"), tripMeta: $("trip-meta"),
@@ -64,7 +64,11 @@ async function boot() {
     getJSON("/api/status"), getJSON("/api/messages"), getJSON("/api/scene"),
     getJSON("/data/route_500D.json"), getJSON("/api/stops"),
   ]);
-  if (showEngine) settings.save({ mode: "demo", onboarded: true });
+  // Phones start live (GPS, microphone, camera). Laptops start at the demo stop, since nobody
+  // carries a laptop to a bus stop. ?demo=1 always starts at the demo stop.
+  const touch = matchMedia("(pointer: coarse)").matches;
+  if (showEngine) settings.save({ mode: "demo" });
+  else if (!settings.mode) settings.save({ mode: touch ? "live" : "demo" });
   setHaptics(settings.haptics);
   voice = createVoice({ sarvam: status.sarvam, bcp47: status.bcp47, onInterim: (t) => (ui.heard.textContent = t) });
   scene = createScene({
@@ -93,7 +97,8 @@ async function boot() {
   }
 
   applyMode(settings.mode, { silent: true });
-  if (!settings.onboarded) startOnboarding();
+  ui.splash.addEventListener("click", openApp, { once: true });
+  ui.splash.focus();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
@@ -108,38 +113,32 @@ function showNotice(html) {
   ui.notice.innerHTML = html || "";
 }
 
-// ====================================================================== first run
-function startOnboarding() {
-  ui.onboarding.hidden = false;
-  const steps = [...ui.onboarding.querySelectorAll(".ob-step")];
-  let i = 0;
-  const show = (n) => {
-    steps.forEach((el, k) => (el.hidden = k !== n));
-    i = n;
-    steps[n].querySelector("h1, h2")?.focus?.();
-  };
-  buildLangButtons($("ob-langs"), (lang) => { setLang(lang); voice.speak(text("lang_switched"), lang); });
-  ui.onboarding.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => {
-    unlockAudio();
-    if (i === 2) settings.save({ caregiverName: $("ob-cg-name").value.trim(), caregiverPhone: $("ob-cg-phone").value.trim() });
-    show(i + 1);
-  }));
-  ui.onboarding.querySelector("[data-skip]").addEventListener("click", () => show(3));
-  $("ob-live").addEventListener("click", () => finishOnboarding("live"));
-  $("ob-demo").addEventListener("click", () => finishOnboarding("demo"));
-  show(0);
+// ====================================================================== opening
+// The whole screen is one button: browsers allow no sound before the first touch.
+// After that one touch, SunoDekho greets, says where you are, and listens. No forms, no menus.
+async function openApp() {
+  unlockAudio();
+  ui.splash.classList.add("leaving");
+  setTimeout(() => (ui.splash.hidden = true), 650);
+  s.greeted = true;
+  s.inputMode = "voice";
+  if (settings.mode === "live" && !s.origin) await waitForOrigin(4000);
+  if (s.origin) {
+    s.expecting = "destination";
+    await reply("greet_at", { origin: stopName(s.origin) });
+  } else {
+    s.expecting = "origin";
+    await reply("greet_where");
+  }
+  listenOnce();
 }
 
-async function finishOnboarding(mode) {
-  unlockAudio();
-  settings.save({ onboarded: true });
-  ui.onboarding.hidden = true;
-  syncSettingsForm();
-  await applyMode(mode);
-  s.greeted = true;
-  s.expecting = s.origin ? "destination" : "origin";
-  await reply(s.origin ? "greet" : "ask_origin");
-  maybeListen();
+function waitForOrigin(ms) {
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const check = () => (s.origin || Date.now() - started > ms ? resolve() : setTimeout(check, 250));
+    check();
+  });
 }
 
 // ====================================================================== language
@@ -379,7 +378,7 @@ async function listenOnce() {
     ui.heard.textContent = result.text;
     return failure("noise");
   }
-  await handle(result.text);
+  await handle(result.text, result.lang);
 }
 
 async function onListenError(kind) {
@@ -414,10 +413,13 @@ function scriptLang(t) {
 
 const SHARE_RE = /(location|लोकेशन|लोकेशन|ठिकाना|ಸ್ಥಳ|ಲೊಕೇಶನ್|இருப்பிட|லொகேஷன்|caregiver|whatsapp|share)/i;
 
-async function handle(said) {
+// The rider never picks a language: SunoDekho answers in whatever they just spoke.
+const SPOKEN = { "hi-IN": "hi", "en-IN": "en", "kn-IN": "kn", "ta-IN": "ta" };
+
+async function handle(said, heardLang) {
   ui.heard.textContent = said;
   setState("thinking");
-  const detected = scriptLang(said);
+  const detected = scriptLang(said) || SPOKEN[heardLang] || null;
   if (detected && detected !== s.lang) setLang(detected);
 
   if (SHARE_RE.test(said)) { remember("user", said); return shareWithCaregiver({ spoken: true }); }
@@ -983,13 +985,6 @@ function wireSettings() {
     setTimeout(() => ($("set-cg-save").textContent = "Save caregiver"), 1500);
   });
   $("set-haptics").addEventListener("change", (e) => { settings.save({ haptics: e.target.checked }); setHaptics(e.target.checked); });
-  $("set-reset").addEventListener("click", () => {
-    endTrip({ quiet: true });
-    settings.save({ onboarded: false });
-    s.greeted = false;
-    showTab("ride");
-    startOnboarding();
-  });
 }
 
 function syncSettingsForm() {

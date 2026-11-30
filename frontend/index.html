@@ -34,44 +34,13 @@
   <div class="shell">
     <div class="app" id="app" data-view="ride">
 
-      <!-- ===== First run ===== -->
-      <section class="onboarding" id="onboarding" hidden aria-label="Set up SunoDekho">
-        <div class="ob-step" data-step="0">
-          <div class="ob-mark" aria-hidden="true"><span></span><span></span><span class="go"></span></div>
-          <h1 class="ob-title">Suno<b>Dekho</b></h1>
-          <p class="ob-lead">Your ears and eyes at the bus stop. Say where you're going. SunoDekho listens to the announcements, reads the bus boards, and tells you when your bus is really here.</p>
-          <button class="btn btn-primary btn-xl" data-next type="button">Get started</button>
-        </div>
-
-        <div class="ob-step" data-step="1" hidden>
-          <h2 class="ob-h">Which language should I speak?</h2>
-          <p class="ob-sub">You can switch any time by saying it, like "Hindi mein bolo".</p>
-          <div class="choice-grid" id="ob-langs" role="radiogroup" aria-label="Language"></div>
-          <button class="btn btn-primary btn-xl" data-next type="button">Continue</button>
-        </div>
-
-        <div class="ob-step" data-step="2" hidden>
-          <h2 class="ob-h">Who should know you're travelling?</h2>
-          <p class="ob-sub">A family member or friend. SunoDekho keeps a journal of your trip, and you can send it, with your location, to them on WhatsApp. Optional.</p>
-          <label class="field"><span>Their name</span><input id="ob-cg-name" type="text" autocomplete="name" placeholder="Maa"></label>
-          <label class="field"><span>Their WhatsApp number</span><input id="ob-cg-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98xxxxxxxx"></label>
-          <button class="btn btn-primary btn-xl" data-next type="button">Continue</button>
-          <button class="btn btn-ghost" data-skip type="button">Skip for now</button>
-        </div>
-
-        <div class="ob-step" data-step="3" hidden>
-          <h2 class="ob-h">How do you want to start?</h2>
-          <button class="mode-card" id="ob-live" type="button">
-            <strong>At a real bus stop</strong>
-            <span>Uses your microphone, location and camera. Works on route 500-D (Central Silk Board to Hebbala).</span>
-          </button>
-          <button class="mode-card" id="ob-demo" type="button">
-            <strong>Try the demo stop</strong>
-            <span>A recorded morning at Tin Factory. No permissions needed. Great for a first look.</span>
-          </button>
-          <p class="ob-sub small">Nothing you say is stored on a server. Your journal stays on this phone.</p>
-        </div>
-      </section>
+      <!-- ===== Opening: the whole screen is one button ===== -->
+      <button class="splash" id="splash" type="button" aria-label="SunoDekho. Tap anywhere to start.">
+        <span class="splash-mark" aria-hidden="true"><span></span><span></span><span class="go"></span></span>
+        <span class="splash-name" aria-hidden="true">Suno<b>Dekho</b></span>
+        <span class="splash-line" aria-hidden="true">Your ears and eyes at the bus stop</span>
+        <span class="splash-tap" aria-hidden="true">Tap anywhere to start</span>
+      </button>
 
       <!-- ===== App ===== -->
       <header class="bar">
@@ -186,6 +155,7 @@
 
           <div class="group">
             <h3>Caregiver</h3>
+            <p class="hint">For a family member or friend to fill in. The rider can then say "send my location" at any time.</p>
             <label class="field"><span>Name</span><input id="set-cg-name" type="text" autocomplete="name"></label>
             <label class="field"><span>WhatsApp number</span><input id="set-cg-phone" type="tel" inputmode="tel" autocomplete="tel"></label>
             <button class="btn" id="set-cg-save" type="button">Save caregiver</button>
@@ -208,7 +178,6 @@
             <p class="about small">Route and stop data: BMTC GTFS (unofficial, Vonter/bmtc-gtfs). Voice: Sarvam AI.</p>
           </div>
 
-          <button class="btn btn-ghost" id="set-reset" type="button">Set up again</button>
         </section>
       </main>
 
