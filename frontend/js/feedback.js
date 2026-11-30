@@ -72,24 +72,35 @@ function noise(seconds) {
 
 export function stopSound(kind) {
   if (!ctx) return;
+  if (ctx.state === "suspended") ctx.resume();
   const now = ctx.currentTime;
   if (kind === "chime") {
-    tone(659, 0, 0.6, 0.12); tone(523, 0.55, 0.9, 0.12);
+    tone(659, 0, 0.7, 0.3); tone(523, 0.6, 1.0, 0.3);
   } else if (kind === "horn") {
-    tone(392, 0, 0.55, 0.05, "square"); tone(494, 0, 0.55, 0.04, "square");
+    tone(392, 0, 0.7, 0.14, "square"); tone(494, 0, 0.7, 0.12, "square");
+    tone(392, 0.85, 0.4, 0.14, "square"); tone(494, 0.85, 0.4, 0.12, "square");
   } else if (kind === "bus") {
-    // a diesel rumble that swells as the bus pulls in, then the air brakes
-    const rumble = noise(3.2);
-    const low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 160;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.5, now + 1.8); g.gain.linearRampToValueAtTime(0, now + 3.2);
-    rumble.connect(low).connect(g).connect(ctx.destination);
-    rumble.start(now);
-    const hiss = noise(0.9);
-    const high = ctx.createBiquadFilter(); high.type = "highpass"; high.frequency.value = 3000;
+    // An engine laptops can actually play: a growling sawtooth plus road noise, swelling in,
+    // then the air brakes.
+    const engine = ctx.createOscillator();
+    engine.type = "sawtooth";
+    engine.frequency.setValueAtTime(70, now); engine.frequency.linearRampToValueAtTime(110, now + 1.6); engine.frequency.linearRampToValueAtTime(60, now + 3);
+    const eFilter = ctx.createBiquadFilter(); eFilter.type = "lowpass"; eFilter.frequency.value = 700;
+    const eg = ctx.createGain();
+    eg.gain.setValueAtTime(0, now); eg.gain.linearRampToValueAtTime(0.35, now + 1.4); eg.gain.linearRampToValueAtTime(0, now + 3.1);
+    engine.connect(eFilter).connect(eg).connect(ctx.destination);
+    engine.start(now); engine.stop(now + 3.2);
+    const road = noise(3.2);
+    const rf = ctx.createBiquadFilter(); rf.type = "bandpass"; rf.frequency.value = 500; rf.Q.value = 0.6;
+    const rg = ctx.createGain();
+    rg.gain.setValueAtTime(0, now); rg.gain.linearRampToValueAtTime(0.4, now + 1.6); rg.gain.linearRampToValueAtTime(0, now + 3.1);
+    road.connect(rf).connect(rg).connect(ctx.destination);
+    road.start(now);
+    const hiss = noise(1.0);
+    const high = ctx.createBiquadFilter(); high.type = "highpass"; high.frequency.value = 2500;
     const hg = ctx.createGain();
-    hg.gain.setValueAtTime(0, now + 2.3); hg.gain.linearRampToValueAtTime(0.18, now + 2.4); hg.gain.exponentialRampToValueAtTime(0.001, now + 3.2);
+    hg.gain.setValueAtTime(0, now + 2.4); hg.gain.linearRampToValueAtTime(0.45, now + 2.5); hg.gain.exponentialRampToValueAtTime(0.001, now + 3.4);
     hiss.connect(high).connect(hg).connect(ctx.destination);
-    hiss.start(now + 2.3);
+    hiss.start(now + 2.4);
   }
 }

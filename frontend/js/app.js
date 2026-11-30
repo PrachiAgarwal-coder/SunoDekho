@@ -731,7 +731,7 @@ function playStopSounds(t) {
   for (const [i, e] of (sceneData.sounds ?? []).entries()) {
     if (e.t !== t || playedSounds.has(i)) continue;
     playedSounds.add(i);
-    if (e.kind === "pa") speakAsStop(e.text, e.lang, e.speaker, status);
+    if (e.kind === "pa") speakAsStop(e.text, e.lang, e.speaker, status).then((ok) => !ok && log("decide", "Stop voice unavailable (needs the Sarvam key)."));
     else if (e.kind === "conductor") {
       stopSound("horn");
       setTimeout(() => speakAsStop(e.text, e.lang, e.speaker, status), 400);

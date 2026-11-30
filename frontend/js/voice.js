@@ -201,33 +201,38 @@ export async function toWav16k(blob) {
 }
 
 // A voice that belongs to the bus stop, not to SunoDekho: the announcer and the conductors.
-// It plays alongside SunoDekho and is never cut off by it.
-export async function speakAsStop(text, lang, speaker, { sarvam, bcp47 }) {
-  if (sarvam) {
+// It plays through a loudspeaker filter so it sounds like a PA or a shout, not like SunoDekho,
+// and nothing SunoDekho does cuts it off. If Sarvam rejects the requested voice, it uses the default one.
+export async function speakAsStop(text, lang, speaker, { sarvam }) {
+  const ctx = audioContext();
+  if (!ctx) return false;
+  const attempts = sarvam ? [speaker, null] : [];
+  for (const who of attempts) {
     try {
       const res = await fetch("/api/tts", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, lang, speaker }),
+        body: JSON.stringify({ text, lang, ...(who ? { speaker: who } : {}) }),
       });
-      const ctx = audioContext();
-      if (res.ok && ctx) {
-        const { audio_b64 } = await res.json();
-        const bytes = Uint8Array.from(atob(audio_b64), (c) => c.charCodeAt(0));
-        const buffer = await ctx.decodeAudioData(bytes.buffer.slice(0));
-        const src = ctx.createBufferSource();
-        const g = ctx.createGain();
-        g.gain.value = 0.8;
-        src.buffer = buffer;
-        src.connect(g).connect(ctx.destination);
-        src.start(0);
-        return;
-      }
-    } catch { /* fall back to the phone voice */ }
+      if (!res.ok) continue;
+      const { audio_b64 } = await res.json();
+      const bytes = Uint8Array.from(atob(audio_b64), (c) => c.charCodeAt(0));
+      const buffer = await ctx.decodeAudioData(bytes.buffer.slice(0));
+      if (ctx.state === "suspended") await ctx.resume();
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.playbackRate.value = who ? 1 : 0.94; // the default voice, a little lower, so it isn't SunoDekho's
+      const band = ctx.createBiquadFilter();
+      band.type = "bandpass"; band.frequency.value = 1500; band.Q.value = 0.7;
+      const drive = ctx.createWaveShaper();
+      const curve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(2.2 * x); }
+      drive.curve = curve;
+      const g = ctx.createGain();
+      g.gain.value = 1.4;
+      src.connect(band).connect(drive).connect(g).connect(ctx.destination);
+      src.start(0);
+      return true;
+    } catch { /* try the next voice */ }
   }
-  if ("speechSynthesis" in window) {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = bcp47[lang] || "en-IN";
-    u.rate = 1.1;
-    speechSynthesis.speak(u);
-  }
+  return false;
 }
