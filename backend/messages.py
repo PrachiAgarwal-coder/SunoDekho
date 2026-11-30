@@ -1,0 +1,186 @@
+"""Every sentence SunoDekho speaks, in the four languages the prototype ships with.
+
+Hindi, Kannada and Tamil are written in their own scripts so text-to-speech pronounces them
+properly and captions show the rider's script. Other Sarvam Bulbul languages (Bengali, Gujarati,
+Malayalam, Marathi, Odia, Punjabi, Telugu) fall back to English text, which is translated by
+Sarvam when a key is set.
+"""
+
+LANGS = ["hi", "en", "kn", "ta"]
+BCP47 = {
+    "hi": "hi-IN", "en": "en-IN", "kn": "kn-IN", "ta": "ta-IN", "te": "te-IN", "ml": "ml-IN",
+    "mr": "mr-IN", "bn": "bn-IN", "gu": "gu-IN", "od": "od-IN", "pa": "pa-IN",
+}
+LANG_NAMES = {"hi": "हिंदी", "en": "English", "kn": "ಕನ್ನಡ", "ta": "தமிழ்"}
+
+M = {
+    "greet": {
+        "en": "Namaste! Tell me your bus and where you're going.",
+        "hi": "नमस्ते! अपनी बस और कहाँ जाना है, बताइए।",
+        "kn": "ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಬಸ್ ಮತ್ತು ಎಲ್ಲಿಗೆ ಹೋಗಬೇಕು ಎಂದು ಹೇಳಿ.",
+        "ta": "வணக்கம்! உங்கள் பஸ் மற்றும் எங்கே போக வேண்டும் என்று சொல்லுங்கள்.",
+    },
+    "ask_route": {
+        "en": "Which bus number?",
+        "hi": "कौन सी बस? नंबर बताइए।",
+        "kn": "ಯಾವ ಬಸ್? ನಂಬರ್ ಹೇಳಿ.",
+        "ta": "எந்த பஸ்? நம்பர் சொல்லுங்கள்.",
+    },
+    "ask_dest": {
+        "en": "Where are you going?",
+        "hi": "कहाँ जाना है?",
+        "kn": "ಎಲ್ಲಿಗೆ ಹೋಗಬೇಕು?",
+        "ta": "எங்கே போக வேண்டும்?",
+    },
+    "confirm": {
+        "en": "{route} to {dest}, correct?",
+        "hi": "{route}, {dest} तक। सही है?",
+        "kn": "{route}, {dest}ಗೆ. ಸರಿನಾ?",
+        "ta": "{route}, {dest} வரை. சரியா?",
+    },
+    "confirmed": {
+        "en": "Okay. {route} in about {eta} minutes. I'm listening and watching for it.",
+        "hi": "ठीक है। {route} लगभग {eta} मिनट में। सुनो देखो सुन भी रहा है, देख भी रहा है।",
+        "kn": "ಸರಿ. {route} ಸುಮಾರು {eta} ನಿಮಿಷದಲ್ಲಿ. ಸುನೋ ದೇಖೋ ಕೇಳುತ್ತಿದೆ, ನೋಡುತ್ತಿದೆ.",
+        "ta": "சரி. {route} சுமார் {eta} நிமிடத்தில். சுனோ தேகோ கேட்கிறது, பார்க்கிறது.",
+    },
+    "not_served": {
+        "en": "{route} doesn't go to {dest}.",
+        "hi": "{route} {dest} नहीं जाती।",
+        "kn": "{route} {dest}ಗೆ ಹೋಗುವುದಿಲ್ಲ.",
+        "ta": "{route} {dest} போகாது.",
+    },
+    "unknown_route": {
+        "en": "I don't have route {route} yet. This prototype knows route 500-D.",
+        "hi": "रूट {route} अभी मेरे पास नहीं है। अभी मैं 500-D जानता हूँ।",
+        "kn": "ರೂಟ್ {route} ಇನ್ನೂ ನನ್ನ ಬಳಿ ಇಲ್ಲ. ಈಗ 500-D ಮಾತ್ರ ಗೊತ್ತು.",
+        "ta": "ரூட் {route} இன்னும் என்னிடம் இல்லை. இப்போது 500-D மட்டும் தெரியும்.",
+    },
+    "announced": {
+        "en": "SunoDekho! Your {route} was announced. About {eta} minutes.",
+        "hi": "सुनो देखो! आपकी {route} आ रही है, लगभग {eta} मिनट में।",
+        "kn": "ಸುನೋ ದೇಖೋ! ನಿಮ್ಮ {route} ಬರುತ್ತಿದೆ, ಸುಮಾರು {eta} ನಿಮಿಷ.",
+        "ta": "சுனோ தேகோ! உங்கள் {route} வருகிறது, சுமார் {eta} நிமிடம்.",
+    },
+    "bus_here": {
+        "en": "{route}. {clock} o'clock. {steps} steps. Front door.",
+        "hi": "{route}. {clock} बजे की तरफ़। {steps} कदम। आगे का दरवाज़ा।",
+        "kn": "{route}. {clock} ಗಂಟೆ ದಿಕ್ಕು. {steps} ಹೆಜ್ಜೆ. ಮುಂದಿನ ಬಾಗಿಲು.",
+        "ta": "{route}. {clock} மணி திசை. {steps} அடி. முன் கதவு.",
+    },
+    "other_bus": {"en": "{seen}.", "hi": "{seen}।", "kn": "{seen}.", "ta": "{seen}."},
+    "similar": {
+        "en": "This is {seen}, not yours.",
+        "hi": "यह {seen} है, आपकी नहीं।",
+        "kn": "ಇದು {seen}, ನಿಮ್ಮದಲ್ಲ.",
+        "ta": "இது {seen}, உங்களுடையது இல்லை.",
+    },
+    "wrong_dir": {
+        "en": "{route}, but going to {headsign}. Not yours.",
+        "hi": "{route}, पर {headsign} की तरफ़ जा रही है। आपकी नहीं।",
+        "kn": "{route}, ಆದರೆ {headsign} ಕಡೆ ಹೋಗುತ್ತಿದೆ. ನಿಮ್ಮದಲ್ಲ.",
+        "ta": "{route}, ஆனால் {headsign} பக்கம் போகிறது. உங்களுடையது இல்லை.",
+    },
+    "cant_read": {
+        "en": "A bus is coming, I can't read it yet. Wait.",
+        "hi": "एक बस आ रही है, नंबर अभी पढ़ नहीं पा रहा। रुकिए।",
+        "kn": "ಒಂದು ಬಸ್ ಬರುತ್ತಿದೆ, ನಂಬರ್ ಇನ್ನೂ ಓದಲು ಆಗುತ್ತಿಲ್ಲ. ಕಾಯಿರಿ.",
+        "ta": "ஒரு பஸ் வருகிறது, நம்பர் இன்னும் படிக்க முடியவில்லை. காத்திருங்கள்.",
+    },
+    "eye_only": {
+        "en": "Looks like {route}. Checking, wait.",
+        "hi": "{route} जैसी लग रही है। जाँच रहा हूँ, रुकिए।",
+        "kn": "{route} ತರಹ ಕಾಣುತ್ತಿದೆ. ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇನೆ, ಕಾಯಿರಿ.",
+        "ta": "{route} மாதிரி தெரிகிறது. சரிபார்க்கிறேன், காத்திருங்கள்.",
+    },
+    "disagree": {
+        "en": "This is {seen}. {route} isn't here yet.",
+        "hi": "यह {seen} है। {route} अभी नहीं आई।",
+        "kn": "ಇದು {seen}. {route} ಇನ್ನೂ ಬಂದಿಲ್ಲ.",
+        "ta": "இது {seen}. {route} இன்னும் வரவில்லை.",
+    },
+    "onboard_ack": {
+        "en": "Got it. I'll tell you before {dest}.",
+        "hi": "ठीक है। {dest} से पहले बता दूँगा।",
+        "kn": "ಸರಿ. {dest} ಬರುವ ಮುಂಚೆ ಹೇಳುತ್ತೇನೆ.",
+        "ta": "சரி. {dest} வருவதற்கு முன் சொல்கிறேன்.",
+    },
+    "next_stop": {
+        "en": "{dest} is next. Get ready.",
+        "hi": "अगला स्टॉप {dest}। तैयार हो जाइए।",
+        "kn": "ಮುಂದಿನ ಸ್ಟಾಪ್ {dest}. ಸಿದ್ಧರಾಗಿ.",
+        "ta": "அடுத்த ஸ்டாப் {dest}. தயாராகுங்கள்.",
+    },
+    "arrived": {
+        "en": "This is {dest}.",
+        "hi": "यह {dest} है।",
+        "kn": "ಇದು {dest}.",
+        "ta": "இது {dest}.",
+    },
+    "noise": {
+        "en": "Too much noise, please say it again.",
+        "hi": "बहुत शोर है, फिर से बोलिए।",
+        "kn": "ತುಂಬಾ ಶಬ್ದ ಇದೆ, ಮತ್ತೆ ಹೇಳಿ.",
+        "ta": "ரொம்ப சத்தம், மீண்டும் சொல்லுங்கள்.",
+    },
+    "spell": {
+        "en": "Say the bus number one character at a time.",
+        "hi": "बस नंबर एक-एक अक्षर करके बोलिए।",
+        "kn": "ಬಸ್ ನಂಬರ್ ಒಂದೊಂದೇ ಅಕ್ಷರ ಹೇಳಿ.",
+        "ta": "பஸ் நம்பரை ஒவ்வொரு எழுத்தாகச் சொல்லுங்கள்.",
+    },
+    "silence": {
+        "en": "I didn't hear anything. Please speak again.",
+        "hi": "कुछ सुनाई नहीं दिया। फिर से बोलिए।",
+        "kn": "ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.",
+        "ta": "எதுவும் கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.",
+    },
+    "no_network": {
+        "en": "No network. Please ask someone nearby.",
+        "hi": "नेटवर्क नहीं है। पास में किसी से पूछिए।",
+        "kn": "ನೆಟ್‌ವರ್ಕ್ ಇಲ್ಲ. ಹತ್ತಿರ ಯಾರನ್ನಾದರೂ ಕೇಳಿ.",
+        "ta": "நெட்வொர்க் இல்லை. அருகில் யாரிடமாவது கேளுங்கள்.",
+    },
+    "paused": {
+        "en": "Alerts paused. Tap to talk when you need me.",
+        "hi": "अलर्ट रोक दिए। ज़रूरत हो तो टैप करके बोलिए।",
+        "kn": "ಎಚ್ಚರಿಕೆಗಳನ್ನು ನಿಲ್ಲಿಸಿದೆ. ಬೇಕಾದಾಗ ಟ್ಯಾಪ್ ಮಾಡಿ ಮಾತನಾಡಿ.",
+        "ta": "அறிவிப்புகள் நிறுத்தப்பட்டன. தேவைப்பட்டால் தட்டிப் பேசுங்கள்.",
+    },
+    "no_announcement": {
+        "en": "No announcement yet.",
+        "hi": "अभी कोई घोषणा नहीं हुई।",
+        "kn": "ಇನ್ನೂ ಯಾವುದೇ ಘೋಷಣೆ ಇಲ್ಲ.",
+        "ta": "இன்னும் அறிவிப்பு இல்லை.",
+    },
+    "eta": {
+        "en": "{route} in about {eta} minutes.",
+        "hi": "{route} लगभग {eta} मिनट में।",
+        "kn": "{route} ಸುಮಾರು {eta} ನಿಮಿಷದಲ್ಲಿ.",
+        "ta": "{route} சுமார் {eta} நிமிடத்தில்.",
+    },
+    "no_trip": {
+        "en": "No trip set yet. Tell me your bus and where you're going.",
+        "hi": "अभी कोई यात्रा सेट नहीं है। बस और जगह बताइए।",
+        "kn": "ಇನ್ನೂ ಪ್ರಯಾಣ ಸೆಟ್ ಆಗಿಲ್ಲ. ಬಸ್ ಮತ್ತು ಜಾಗ ಹೇಳಿ.",
+        "ta": "இன்னும் பயணம் அமைக்கப்படவில்லை. பஸ் மற்றும் இடத்தைச் சொல்லுங்கள்.",
+    },
+    "lang_switched": {
+        "en": "Okay, I'll speak English.",
+        "hi": "ठीक है, अब हिंदी में बोलूँगा।",
+        "kn": "ಸರಿ, ಇನ್ನು ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡುತ್ತೇನೆ.",
+        "ta": "சரி, இனி தமிழில் பேசுகிறேன்.",
+    },
+    "didnt_understand": {
+        "en": "Sorry, I didn't get that. Say your bus and where you're going.",
+        "hi": "माफ़ कीजिए, समझ नहीं आया। बस और जगह फिर से बोलिए।",
+        "kn": "ಕ್ಷಮಿಸಿ, ಅರ್ಥವಾಗಲಿಲ್ಲ. ಬಸ್ ಮತ್ತು ಜಾಗ ಮತ್ತೆ ಹೇಳಿ.",
+        "ta": "மன்னிக்கவும், புரியவில்லை. பஸ் மற்றும் இடத்தை மீண்டும் சொல்லுங்கள்.",
+    },
+}
+
+
+def say(key: str, lang: str, **params) -> str:
+    table = M[key]
+    template = table.get(lang) or table["en"]
+    return template.format(**params)

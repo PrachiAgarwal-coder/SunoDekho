@@ -1,0 +1,42 @@
+{
+ "about": "A simulated 30-second morning at Marathahalli Multiplex. Each frame lists the buses the camera can see that second. Replace bus_video.mp4 and these labels with your own recording.",
+ "stop": "Marathahalli Multiplex",
+ "video": "bus_video.mp4",
+ "announcement_audio": "announcement.mp3",
+ "eta_start_minutes": 6,
+ "eta_minutes_per_second": 0.22,
+ "announcement": {
+  "t": 4,
+  "lang": "en",
+  "text": "Kind attention please. Route 500-D to Central Silk Board will arrive shortly at Marathahalli Multiplex.",
+  "routes": ["500-D"]
+ },
+ "frames": [
+  {"t": 0, "buses": []},
+  {"t": 1, "buses": []},
+  {"t": 2, "buses": []},
+  {"t": 3, "buses": []},
+  {"t": 4, "buses": []},
+  {"t": 5, "buses": []},
+  {"t": 6, "buses": []},
+  {"t": 7, "buses": [{"route": "500-DG", "headsign": "Central Silk Board", "position": "left", "size": "medium"}]},
+  {"t": 8, "buses": [{"route": "500-DG", "headsign": "Central Silk Board", "position": "left", "size": "medium"}]},
+  {"t": 9, "buses": [{"route": "500-DG", "headsign": "Central Silk Board", "position": "left", "size": "large"}]},
+  {"t": 10, "buses": []},
+  {"t": 11, "buses": []},
+  {"t": 12, "buses": []},
+  {"t": 13, "buses": [{"route": "500-D", "headsign": "Hebbala", "position": "left", "size": "large"}]},
+  {"t": 14, "buses": [{"route": "500-D", "headsign": "Hebbala", "position": "left", "size": "large"}]},
+  {"t": 15, "buses": [{"route": "500-D", "headsign": "Hebbala", "position": "left", "size": "large"}]},
+  {"t": 16, "buses": []},
+  {"t": 17, "buses": []},
+  {"t": 18, "buses": []},
+  {"t": 19, "buses": [{"route": null, "headsign": null, "position": "right", "size": "small"}]},
+  {"t": 20, "buses": [{"route": null, "headsign": null, "position": "right", "size": "small"}]},
+  {"t": 21, "buses": [{"route": "500-D", "headsign": "Central Silk Board", "position": "right", "size": "medium"}]},
+  {"t": 22, "buses": [{"route": "500-D", "headsign": "Central Silk Board", "position": "right", "size": "medium"}]},
+  {"t": 23, "buses": [{"route": "500-D", "headsign": "Central Silk Board", "position": "right", "size": "large"}]},
+  {"t": 24, "buses": [{"route": "500-D", "headsign": "Central Silk Board", "position": "right", "size": "large"}]},
+  {"t": 25, "buses": [{"route": "500-D", "headsign": "Central Silk Board", "position": "right", "size": "large"}]}
+ ]
+}

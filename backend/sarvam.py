@@ -1,0 +1,102 @@
+"""Thin client for Sarvam AI: speech-to-text, text-to-speech, translation and chat.
+
+Endpoints and field names follow the official sarvamai SDK. The key is sent in the
+`api-subscription-key` header. Callers must check config.has_sarvam() first; these
+functions raise SarvamError on any failure so the API layer can fall back cleanly.
+"""
+
+import json
+
+import httpx
+
+from . import config
+from .messages import BCP47
+
+
+class SarvamError(Exception):
+    pass
+
+
+def _headers() -> dict:
+    if not config.has_sarvam():
+        raise SarvamError("SARVAM_API_KEY not set")
+    return {"api-subscription-key": config.SARVAM_API_KEY}
+
+
+async def _post(path: str, **kwargs) -> dict:
+    try:
+        async with httpx.AsyncClient(base_url=config.SARVAM_BASE, timeout=30) as client:
+            resp = await client.post(path, headers=_headers(), **kwargs)
+    except httpx.HTTPError as exc:
+        raise SarvamError(f"network: {exc}") from exc
+    if resp.status_code >= 400:
+        raise SarvamError(f"{path} {resp.status_code}: {resp.text[:300]}")
+    return resp.json()
+
+
+async def speech_to_text(audio: bytes, filename: str = "speech.wav", mime: str = "audio/wav",
+                         mode: str = "codemix", language: str = "unknown") -> dict:
+    """Returns {"transcript": str, "language_code": str | None}."""
+    data = await _post(
+        "speech-to-text",
+        data={"model": config.SARVAM_STT_MODEL, "mode": mode, "language_code": language},
+        files={"file": (filename, audio, mime)},
+    )
+    return {"transcript": data.get("transcript", ""), "language_code": data.get("language_code")}
+
+
+async def text_to_speech(text: str, lang: str) -> str:
+    """Returns base64-encoded WAV audio."""
+    body = {
+        "text": text[:2500],
+        "target_language_code": BCP47.get(lang, "en-IN"),
+        "model": config.SARVAM_TTS_MODEL,
+        "pace": 1.1,
+    }
+    if config.SARVAM_TTS_SPEAKER:
+        body["speaker"] = config.SARVAM_TTS_SPEAKER
+    data = await _post("text-to-speech", json=body)
+    audios = data.get("audios") or []
+    if not audios:
+        raise SarvamError("text-to-speech returned no audio")
+    return audios[0]
+
+
+async def translate(text: str, target_lang: str, source_lang: str = "auto") -> str:
+    data = await _post(
+        "translate",
+        json={
+            "input": text,
+            "source_language_code": source_lang if source_lang == "auto" else BCP47.get(source_lang, "en-IN"),
+            "target_language_code": BCP47.get(target_lang, "en-IN"),
+            "model": "sarvam-translate:v1",
+        },
+    )
+    return data.get("translated_text", text)
+
+
+async def extract_intent(utterance: str, known_stops: list[str]) -> dict:
+    """LLM fallback for utterances the rules could not parse. Returns a dict, never raises on bad JSON."""
+    prompt = (
+        "You extract bus trip requests from what a commuter in Bengaluru said, in any Indian "
+        "language or mix. Reply with JSON only: "
+        '{"intent": "set_trip"|"unknown", "route": string|null, "destination": string|null, '
+        '"language": "hi"|"en"|"kn"|"ta"|"te"|"ml"|"other", "confidence": number}. '
+        "Route numbers look like 500-D or 335E. Never invent a route that was not said. "
+        f"Destination must be one of: {', '.join(known_stops)}; else null."
+    )
+    data = await _post(
+        "v1/chat/completions",
+        json={
+            "model": config.SARVAM_CHAT_MODEL,
+            "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": utterance}],
+            "temperature": 0,
+            "max_tokens": 200,
+        },
+    )
+    try:
+        content = data["choices"][0]["message"]["content"]
+        start, end = content.find("{"), content.rfind("}")
+        return json.loads(content[start : end + 1])
+    except (KeyError, IndexError, ValueError):
+        return {"intent": "unknown"}

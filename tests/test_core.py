@@ -1,0 +1,116 @@
+"""Tests for the parts that decide what a blind rider hears. Run: pytest -q"""
+
+import pytest
+
+from backend import fusion, intent, transit
+from backend.normalize import canonical, display, find_route, similar_route
+
+
+@pytest.mark.parametrize("said,expected", [
+    ("Mujhe 500D se Silk Board jaana hai", "500D"),
+    ("mujhe 500 डी से सिल्क बोर्ड जाना है", "500D"),
+    ("paanch sau D", "500D"),
+    ("पाँच सौ डी", "500D"),
+    ("aidu nooru D", "500D"),
+    ("ಐನೂರು ಡಿ", "500D"),
+    ("ainnooru D", "500D"),
+    ("five zero zero D", "500D"),
+    ("five hundred D", "500D"),
+    ("500-D", "500D"),
+    ("५०० डी", "500D"),
+    ("500 DG", "500DG"),
+    ("route 335 E please", "335E"),
+])
+def test_find_route_in_many_languages(said, expected):
+    assert find_route(said) == expected
+
+
+def test_no_route_when_none_said():
+    assert find_route("mujhe silk board jaana hai") is None
+
+
+def test_hyphen_does_not_change_route_but_suffix_does():
+    assert canonical("500-D") == canonical("500D") == "500D"
+    assert display("500D") == "500-D"
+    assert similar_route("500-D", "500-DG")
+    assert not similar_route("500-D", "500D")
+
+
+def test_stop_matching_across_scripts():
+    data = transit.load_route("500-D")
+    assert transit.match_stop("mujhe silk board jaana hai", data) == "Central Silk Board"
+    assert transit.match_stop("सिल्क बोर्ड जाना है", data) == "Central Silk Board"
+    assert transit.match_stop("ಸೆಂಟ್ರಲ್‌ ಸಿಲ್ಕ್‌ ಬೋರ್ಡ್", data) == "Central Silk Board"
+    assert transit.match_stop("சில்க் போர்டு போகணும்", data) == "Central Silk Board"
+    assert transit.match_stop("hebbal", data) == "Hebbala"
+
+
+def test_trip_direction_comes_from_gtfs():
+    trip = transit.plan_trip("500D", "Marathahalli Multiplex", "Central Silk Board")
+    assert trip["headsign"] == "Central Silk Board"
+    trip = transit.plan_trip("500D", "Marathahalli Multiplex", "Hebbala")
+    assert trip["headsign"] == "Hebbala"
+
+
+@pytest.mark.parametrize("said,expecting,expected", [
+    ("haan", "yes_no", "yes"),
+    ("ಹೌದು", "yes_no", "yes"),
+    ("ஆமா", "yes_no", "yes"),
+    ("nahi", "yes_no", "no"),
+    ("ಇಲ್ಲ", "yes_no", "no"),
+    ("main bus mein hoon", None, "on_board"),
+    ("meri bus kahan hai", None, "where_is_bus"),
+    ("abhi kya announce hua", None, "what_was_announced"),
+    ("phir se bolo", None, "repeat"),
+    ("ruko", None, "pause"),
+    ("English mein bolo", None, "switch_language"),
+    ("", None, "silence"),
+])
+def test_intents(said, expecting, expected):
+    assert intent.parse(said, expecting)["intent"] == expected
+
+
+def test_language_switch_target():
+    assert intent.parse("Kannadadalli heli")["lang"] == "kn"
+    assert intent.parse("Tamizhla pesu")["lang"] == "ta"
+
+
+SILK = "Central Silk Board"
+ours = {"route": "500-D", "headsign": SILK, "position": "right", "size": "large"}
+
+
+def test_never_confirms_on_one_signal():
+    d = fusion.decide("500D", SILK, [ours, ours, ours], ear_heard=False, eta_minutes=9)
+    assert d["key"] == "eye_only" and not d.get("confirmed")
+
+
+def test_confirms_with_two_signals_and_gives_direction():
+    d = fusion.decide("500D", SILK, [ours, ours, ours], ear_heard=True, eta_minutes=9)
+    assert d["key"] == "bus_here" and d["params"]["clock"] == 2 and d["params"]["steps"] == 5
+
+
+def test_similar_route_is_called_out():
+    dg = {**ours, "route": "500-DG"}
+    assert fusion.decide("500D", SILK, [dg, dg, dg], True, 1)["key"] == "similar"
+
+
+def test_wrong_direction_is_not_yours():
+    back = {**ours, "headsign": "Hebbala"}
+    assert fusion.decide("500D", SILK, [back, back, back], True, 1)["key"] == "wrong_dir"
+
+
+def test_unreadable_board_never_guesses():
+    blur = {"route": None, "position": "right", "size": "small"}
+    assert fusion.decide("500D", SILK, [None, blur, blur], True, 1)["key"] == "cant_read"
+    # One good frame is not a majority: keep reading, say nothing yet.
+    assert fusion.decide("500D", SILK, [blur, blur, ours], True, 1)["key"] is None
+
+
+def test_bus_arriving_or_leaving_stays_silent():
+    assert fusion.decide("500D", SILK, [None, None, ours], True, 1)["key"] is None
+    assert fusion.decide("500D", SILK, [ours, ours, None], True, 1)["key"] is None
+
+
+def test_ear_and_eye_disagree_trusts_the_eye():
+    other = {**ours, "route": "201-G", "headsign": "Banashankari"}
+    assert fusion.decide("500D", SILK, [other, other, other], True, 1)["key"] == "disagree"

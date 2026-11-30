@@ -1,0 +1,597 @@
+{
+ "route": "500-D",
+ "long_name": "Central Silk Board ⇔ Hebbala",
+ "source": "BMTC GTFS (unofficial, github.com/Vonter/bmtc-gtfs). Timetables are approximate.",
+ "directions": [
+  {
+   "direction_id": "0",
+   "headsign": "Hebbala",
+   "daily_trips": 176,
+   "stops": [
+    {
+     "id": "qg3wD8Qt",
+     "name": "Central Silk Board",
+     "name_kn": "ಸೆಂಟ್ರಲ್‌ ಸಿಲ್ಕ್‌ ಬೋರ್ಡ್",
+     "lat": 12.91803,
+     "lon": 77.62355,
+     "offset_s": 0
+    },
+    {
+     "id": "paWyHNm1",
+     "name": "SI Apartment HSR Layout",
+     "name_kn": "ಎಸ್‌ ಐ ಅಪಾರ್ಟ್ಮೆಂಟ್ ಎಚ್ಎಸ್ಆರ್ ಲೇಔಟ್",
+     "lat": 12.91677,
+     "lon": 77.62942,
+     "offset_s": 115
+    },
+    {
+     "id": "LRqQwtoA",
+     "name": "HSR layout 14th Main",
+     "name_kn": "ಎಚ್ಎಸ್ಆರ್ ಬಡಾವಣೆ 14ನೇ ಮುಖ್ಯರಸ್ತೆ",
+     "lat": 12.91637,
+     "lon": 77.63472,
+     "offset_s": 210
+    },
+    {
+     "id": "ZByBU0RC",
+     "name": "Depot-25 HSR Layout",
+     "name_kn": "ಘಟಕ-25 ಹೆಚ್ಎಸ್ಆರ್ ಬಡಾವಣೆ",
+     "lat": 12.91936,
+     "lon": 77.64255,
+     "offset_s": 378
+    },
+    {
+     "id": "FT6yjW33",
+     "name": "Agara Junction",
+     "name_kn": "ಅಗರ ಜಂಕ್ಷನ್",
+     "lat": 12.92452,
+     "lon": 77.65028,
+     "offset_s": 556
+    },
+    {
+     "id": "80CnNoOY",
+     "name": "Ibbalur",
+     "name_kn": "ಇಬ್ಬಲೂರು",
+     "lat": 12.9216,
+     "lon": 77.66176,
+     "offset_s": 771
+    },
+    {
+     "id": "toGMIr3q",
+     "name": "Sarjapura Ring Road Junction",
+     "name_kn": "ಸರ್ಜಾಪುರ ರಿಂಗ್‌ ರೋಡ್‌ ಜಂಕ್ಷನ್",
+     "lat": 12.92113,
+     "lon": 77.66604,
+     "offset_s": 854
+    },
+    {
+     "id": "OhD3aJlv",
+     "name": "Bellanduru Petrol Bunk",
+     "name_kn": "ಬೆಳ್ಳಂದೂರು ಪೆಟ್ರೋಲ್ ಬಂಕ್",
+     "lat": 12.92322,
+     "lon": 77.6702,
+     "offset_s": 939
+    },
+    {
+     "id": "SjGqOTi0",
+     "name": "Bellanduru City Light Appartment",
+     "name_kn": "ಬೆಳ್ಳಂದೂರು ಸಿಟಿ ಲೈಟ್‌ ಅಪಾರ್ಟ್‌ಮೆಂಟ್",
+     "lat": 12.92493,
+     "lon": 77.67394,
+     "offset_s": 1014
+    },
+    {
+     "id": "8KuJ8M0D",
+     "name": "ECO Space (Intel)",
+     "name_kn": "ಇಕೋ ಸ್ಪೇಸ್ (ಇಂಟೆಲ್)",
+     "lat": 12.92838,
+     "lon": 77.6812,
+     "offset_s": 1160
+    },
+    {
+     "id": "FCOfkeKD",
+     "name": "Devarabisanahalli Ring Road",
+     "name_kn": "ದೇವರಬಿಸನಹಳ್ಳಿ ವರ್ತುಲ ರಸ್ತೆ",
+     "lat": 12.93218,
+     "lon": 77.68729,
+     "offset_s": 1291
+    },
+    {
+     "id": "4YizRqj5",
+     "name": "New Horizon College",
+     "name_kn": "ನ್ಯೂ ಹಾರಿಜನ್ ಕಾಲೇಜ್",
+     "lat": 12.93525,
+     "lon": 77.69054,
+     "offset_s": 1372
+    },
+    {
+     "id": "taVpv34i",
+     "name": "Kadubisanahalli",
+     "name_kn": "ಕಾಡುಬಿಸನಹಳ್ಳಿ",
+     "lat": 12.94259,
+     "lon": 77.69704,
+     "offset_s": 1555
+    },
+    {
+     "id": "BZNG51Vk",
+     "name": "Marathahalli Multiplex",
+     "name_kn": "ಮಾರತಹಳ್ಳಿ ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್",
+     "lat": 12.95154,
+     "lon": 77.69956,
+     "offset_s": 1728
+    },
+    {
+     "id": "VptTRd0V",
+     "name": "Marathahalli Bridge",
+     "name_kn": "ಮಾರತ ಹಳ್ಳಿ ಬ್ರಿಡ್ಜ್ (ಸೇತುವೆ)",
+     "lat": 12.95488,
+     "lon": 77.70053,
+     "offset_s": 1794
+    },
+    {
+     "id": "ITmpxYaD",
+     "name": "Kalamandira Marathahalli Bridge",
+     "name_kn": "ಕಲಾಮಂದಿರ ಮಾರತ್ತಹಳ್ಳಿ ಸೇತುವೆ",
+     "lat": 12.96038,
+     "lon": 77.70135,
+     "offset_s": 1897
+    },
+    {
+     "id": "pKXEnWB0",
+     "name": "Karthik Nagara",
+     "name_kn": "ಕಾರ್ತಿಕ್ ನಗರ",
+     "lat": 12.96825,
+     "lon": 77.70153,
+     "offset_s": 2045
+    },
+    {
+     "id": "VtMR1rHw",
+     "name": "Dodda Nekkundi Bridge",
+     "name_kn": "ದೊಡ್ಡ ನೆಕ್ಕುಂದಿ ಬ್ರಿಡ್ಜ್",
+     "lat": 12.97565,
+     "lon": 77.697,
+     "offset_s": 2205
+    },
+    {
+     "id": "Ho4n9akn",
+     "name": "EMC2",
+     "name_kn": "ಇಎಂಸಿ2",
+     "lat": 12.98239,
+     "lon": 77.69288,
+     "offset_s": 2351
+    },
+    {
+     "id": "iosIIbDF",
+     "name": "Mahadevapura Ring Road",
+     "name_kn": "ಮಹದೇವಪುರ ವರ್ತುಲ ರಸ್ತೆ",
+     "lat": 12.98868,
+     "lon": 77.68904,
+     "offset_s": 2486
+    },
+    {
+     "id": "bDqKdght",
+     "name": "B Narayanapura Ring Road",
+     "name_kn": "ಬಿ ನಾರಾಯಣಪುರ  ರಿಂಗ್‌ ರೋಡ್",
+     "lat": 12.99589,
+     "lon": 77.68387,
+     "offset_s": 2647
+    },
+    {
+     "id": "j2LDDl32",
+     "name": "KR Pura Railway Station",
+     "name_kn": "ಕೆಆರ್ ಪುರ ರೈಲ್ವೇ  ಸ್ಟೇಷನ್",
+     "lat": 12.99998,
+     "lon": 77.67654,
+     "offset_s": 2825
+    },
+    {
+     "id": "lQ8Frmts",
+     "name": "Tin Factory",
+     "name_kn": "ಟಿನ್ ಫ್ಯಾಕ್ಟರಿ",
+     "lat": 12.99645,
+     "lon": 77.66857,
+     "offset_s": 2985
+    },
+    {
+     "id": "dxHkaitC",
+     "name": "Kasthurinagara",
+     "name_kn": "ಕಸ್ತೂರಿನಗರ",
+     "lat": 13.00404,
+     "lon": 77.66315,
+     "offset_s": 3216
+    },
+    {
+     "id": "9cDtY8ES",
+     "name": "B Channasandra Bridge",
+     "name_kn": "ಬಿ ಚನ್ನಸಂದ್ರ ಬ್ರಿಡ್ಜ್",
+     "lat": 13.01124,
+     "lon": 77.66226,
+     "offset_s": 3351
+    },
+    {
+     "id": "d9QNiCby",
+     "name": "Vijaya Bank Colony Ring Road",
+     "name_kn": "ವಿಜಯ ಬ್ಯಾಂಕ್‌ ಕಾಲೋನಿ ರಿಂಗ್‌ ರೋಡ್",
+     "lat": 13.01695,
+     "lon": 77.66021,
+     "offset_s": 3477
+    },
+    {
+     "id": "ZVio2lYA",
+     "name": "Horamavu Signal",
+     "name_kn": "ಹೊರಮಾವು ಸಿಗ್ನಲ್",
+     "lat": 13.01961,
+     "lon": 77.65385,
+     "offset_s": 3602
+    },
+    {
+     "id": "3RBNDGdt",
+     "name": "Babusabpalya",
+     "name_kn": "ಬಾಬುಸಾಬ್‌ಪಾಳ್ಯ",
+     "lat": 13.0226,
+     "lon": 77.64702,
+     "offset_s": 3737
+    },
+    {
+     "id": "264Q9qNH",
+     "name": "Kalyananagara",
+     "name_kn": "ಕಲ್ಯಾಣನಗರ",
+     "lat": 13.0264,
+     "lon": 77.63642,
+     "offset_s": 3942
+    },
+    {
+     "id": "HmS3eroP",
+     "name": "Hennuru Junction",
+     "name_kn": "ಹೆಣ್ಣೂರು ವೃತ್ತ",
+     "lat": 13.02948,
+     "lon": 77.63125,
+     "offset_s": 4058
+    },
+    {
+     "id": "NFhDOOXE",
+     "name": "HBR Layout",
+     "name_kn": "ಹೆಚ್‌ಬಿಆರ್‌ ಲೇಔಟ್",
+     "lat": 13.035,
+     "lon": 77.62849,
+     "offset_s": 4171
+    },
+    {
+     "id": "ccVKmd2D",
+     "name": "Nagawara Junction",
+     "name_kn": "ನಾಗವಾರ ಜಂಕ್ಷನ್",
+     "lat": 13.04046,
+     "lon": 77.62408,
+     "offset_s": 4302
+    },
+    {
+     "id": "BgCC4zrw",
+     "name": "Manyatha Tech Park",
+     "name_kn": "ಮಾನ್ಯತಾ ಟೆಕ್ ಪಾರ್ಕ್",
+     "lat": 13.04106,
+     "lon": 77.61999,
+     "offset_s": 4380
+    },
+    {
+     "id": "CHZyZ0Nw",
+     "name": "Veeranapalya",
+     "name_kn": "ವೀರನಪಾಳ್ಯ",
+     "lat": 13.04217,
+     "lon": 77.61352,
+     "offset_s": 4506
+    },
+    {
+     "id": "QVJ7frTg",
+     "name": "Kempapura Hebbala (ORR)",
+     "name_kn": "ಕೆಂಪಾಪುರ ಹೆಬ್ಬಾಳ (ಓ ಆರ್‌ ಆರ್)",
+     "lat": 13.0436,
+     "lon": 77.60121,
+     "offset_s": 4731
+    },
+    {
+     "id": "Ao1qentb",
+     "name": "Hebbala",
+     "name_kn": "ಹೆಬ್ಬಾಳ",
+     "lat": 13.04259,
+     "lon": 77.5925,
+     "offset_s": 4992
+    }
+   ]
+  },
+  {
+   "direction_id": "1",
+   "headsign": "Central Silk Board",
+   "daily_trips": 182,
+   "stops": [
+    {
+     "id": "Ao1qentb",
+     "name": "Hebbala",
+     "name_kn": "ಹೆಬ್ಬಾಳ",
+     "lat": 13.04259,
+     "lon": 77.5925,
+     "offset_s": 0
+    },
+    {
+     "id": "GqD88uBb",
+     "name": "Kempapura Hebbala (ORR)",
+     "name_kn": "ಕೆಂಪಾಪುರ ಹೆಬ್ಬಾಳ (ಓ ಆರ್‌ ಆರ್)",
+     "lat": 13.04379,
+     "lon": 77.6005,
+     "offset_s": 156
+    },
+    {
+     "id": "6W5VaRFO",
+     "name": "Veeranapalya",
+     "name_kn": "ವೀರನಪಾಳ್ಯ",
+     "lat": 13.04231,
+     "lon": 77.61382,
+     "offset_s": 401
+    },
+    {
+     "id": "mGeDiWo1",
+     "name": "Manyatha Tech Park",
+     "name_kn": "ಮಾನ್ಯತಾ ಟೆಕ್ ಪಾರ್ಕ್",
+     "lat": 13.0412,
+     "lon": 77.62095,
+     "offset_s": 536
+    },
+    {
+     "id": "xqlB7YdH",
+     "name": "Nagawara Junction",
+     "name_kn": "ನಾಗವಾರ ಜಂಕ್ಷನ್",
+     "lat": 13.0402,
+     "lon": 77.62454,
+     "offset_s": 609
+    },
+    {
+     "id": "TxigKzYE",
+     "name": "HBR Layout",
+     "name_kn": "ಹೆಚ್‌ಬಿಆರ್‌ ಲೇಔಟ್",
+     "lat": 13.03517,
+     "lon": 77.62857,
+     "offset_s": 729
+    },
+    {
+     "id": "8WR57Bze",
+     "name": "Hennuru Junction",
+     "name_kn": "ಹೆಣ್ಣೂರು ವೃತ್ತ",
+     "lat": 13.02964,
+     "lon": 77.63134,
+     "offset_s": 844
+    },
+    {
+     "id": "DHcTTyUW",
+     "name": "Kalyananagara",
+     "name_kn": "ಕಲ್ಯಾಣನಗರ",
+     "lat": 13.02652,
+     "lon": 77.63699,
+     "offset_s": 965
+    },
+    {
+     "id": "JfNOIhgj",
+     "name": "80 feet Road Kalyananagara",
+     "name_kn": "80 ಅಡಿ ರಸ್ತೆ ಕಲ್ಯಾಣನಗರ",
+     "lat": 13.02564,
+     "lon": 77.6406,
+     "offset_s": 1035
+    },
+    {
+     "id": "bHiO3uiO",
+     "name": "Babusabpalya",
+     "name_kn": "ಬಾಬುಸಾಬ್‌ಪಾಳ್ಯ",
+     "lat": 13.02274,
+     "lon": 77.64721,
+     "offset_s": 1165
+    },
+    {
+     "id": "uSWHDYsj",
+     "name": "Horamavu Signal",
+     "name_kn": "ಹೊರಮಾವು ಸಿಗ್ನಲ್",
+     "lat": 13.01966,
+     "lon": 77.65437,
+     "offset_s": 1306
+    },
+    {
+     "id": "Pp4EG3uV",
+     "name": "Vijaya Bank Colony Ring Road",
+     "name_kn": "ವಿಜಯ ಬ್ಯಾಂಕ್‌ ಕಾಲೋನಿ ರಿಂಗ್‌ ರೋಡ್",
+     "lat": 13.01726,
+     "lon": 77.65992,
+     "offset_s": 1416
+    },
+    {
+     "id": "xBJM4QG5",
+     "name": "B Channasandra Bridge",
+     "name_kn": "ಬಿ ಚನ್ನಸಂದ್ರ ಬ್ರಿಡ್ಜ್",
+     "lat": 13.01128,
+     "lon": 77.66242,
+     "offset_s": 1551
+    },
+    {
+     "id": "b76VpF5M",
+     "name": "Kasthurinagara",
+     "name_kn": "ಕಸ್ತೂರಿನಗರ",
+     "lat": 13.004,
+     "lon": 77.66328,
+     "offset_s": 1687
+    },
+    {
+     "id": "Jv5anQS2",
+     "name": "Tin Factory",
+     "name_kn": "ಟಿನ್ ಫ್ಯಾಕ್ಟರಿ",
+     "lat": 12.99698,
+     "lon": 77.66937,
+     "offset_s": 1928
+    },
+    {
+     "id": "2OAdgcEa",
+     "name": "KR Pura Railway Station",
+     "name_kn": "ಕೆಆರ್ ಪುರ ರೈಲ್ವೇ  ಸ್ಟೇಷನ್",
+     "lat": 13.00022,
+     "lon": 77.67597,
+     "offset_s": 2059
+    },
+    {
+     "id": "xaNCUlh0",
+     "name": "B Narayanapura Ring Road",
+     "name_kn": "ಬಿ ನಾರಾಯಣಪುರ  ರಿಂಗ್‌ ರೋಡ್",
+     "lat": 12.99583,
+     "lon": 77.68417,
+     "offset_s": 2252
+    },
+    {
+     "id": "o1bD4vQy",
+     "name": "Mahadevapura Ring Road",
+     "name_kn": "ಮಹದೇವಪುರ ವರ್ತುಲ ರಸ್ತೆ",
+     "lat": 12.98823,
+     "lon": 77.6895,
+     "offset_s": 2422
+    },
+    {
+     "id": "MngXV3dr",
+     "name": "EMC2",
+     "name_kn": "ಇಎಂಸಿ2",
+     "lat": 12.98256,
+     "lon": 77.69301,
+     "offset_s": 2545
+    },
+    {
+     "id": "9dPHDY4D",
+     "name": "Dodda Nekkundi Bridge",
+     "name_kn": "ದೊಡ್ಡ ನೆಕ್ಕುಂದಿ ಬ್ರಿಡ್ಜ್",
+     "lat": 12.97499,
+     "lon": 77.69764,
+     "offset_s": 2708
+    },
+    {
+     "id": "GCHa9xd7",
+     "name": "Karthik Nagara",
+     "name_kn": "ಕಾರ್ತಿಕ್ ನಗರ",
+     "lat": 12.96821,
+     "lon": 77.7017,
+     "offset_s": 2853
+    },
+    {
+     "id": "z7LFGbiA",
+     "name": "Kalamandira Marathahalli Bridge",
+     "name_kn": "ಕಲಾಮಂದಿರ ಮಾರತ್ತಹಳ್ಳಿ ಸೇತುವೆ",
+     "lat": 12.95993,
+     "lon": 77.70143,
+     "offset_s": 3009
+    },
+    {
+     "id": "lQ5fPX5B",
+     "name": "Marathahalli Multiplex",
+     "name_kn": "ಮಾರತಹಳ್ಳಿ ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್",
+     "lat": 12.95227,
+     "lon": 77.70002,
+     "offset_s": 3154
+    },
+    {
+     "id": "Dq0KLkq8",
+     "name": "Kadubisanahalli",
+     "name_kn": "ಕಾಡುಬಿಸನಹಳ್ಳಿ",
+     "lat": 12.94259,
+     "lon": 77.69717,
+     "offset_s": 3340
+    },
+    {
+     "id": "33dbLpwd",
+     "name": "New Horizon College",
+     "name_kn": "ನ್ಯೂ ಹಾರಿಜನ್ ಕಾಲೇಜ್",
+     "lat": 12.93544,
+     "lon": 77.69123,
+     "offset_s": 3511
+    },
+    {
+     "id": "KWTcezL4",
+     "name": "Devarabisanahalli Ring Road",
+     "name_kn": "ದೇವರಬಿಸನಹಳ್ಳಿ ವರ್ತುಲ ರಸ್ತೆ",
+     "lat": 12.93145,
+     "lon": 77.68686,
+     "offset_s": 3619
+    },
+    {
+     "id": "Y9w7SxPV",
+     "name": "ECO Space (Intel)",
+     "name_kn": "ಇಕೋ ಸ್ಪೇಸ್ (ಇಂಟೆಲ್)",
+     "lat": 12.92776,
+     "lon": 77.68049,
+     "offset_s": 3752
+    },
+    {
+     "id": "l1DdrVQT",
+     "name": "Bellanduru City Light Appartment",
+     "name_kn": "ಬೆಳ್ಳಂದೂರು ಸಿಟಿ ಲೈಟ್‌ ಅಪಾರ್ಟ್‌ಮೆಂಟ್",
+     "lat": 12.92412,
+     "lon": 77.67278,
+     "offset_s": 3908
+    },
+    {
+     "id": "LJCArVSg",
+     "name": "Bellanduru Petrol Bunk",
+     "name_kn": "ಬೆಳ್ಳಂದೂರು ಪೆಟ್ರೋಲ್ ಬಂಕ್",
+     "lat": 12.92309,
+     "lon": 77.6705,
+     "offset_s": 3953
+    },
+    {
+     "id": "EjFsLyjH",
+     "name": "Sarjapura Ring Road Junction",
+     "name_kn": "ಸರ್ಜಾಪುರ ರಿಂಗ್‌ ರೋಡ್‌ ಜಂಕ್ಷನ್",
+     "lat": 12.92203,
+     "lon": 77.66825,
+     "offset_s": 3998
+    },
+    {
+     "id": "9djJvxJ6",
+     "name": "Ibbalur",
+     "name_kn": "ಇಬ್ಬಲೂರು",
+     "lat": 12.92129,
+     "lon": 77.66217,
+     "offset_s": 4114
+    },
+    {
+     "id": "AwPbiPsq",
+     "name": "Agara Junction",
+     "name_kn": "ಅಗರ ಜಂಕ್ಷನ್",
+     "lat": 12.92433,
+     "lon": 77.65073,
+     "offset_s": 4327
+    },
+    {
+     "id": "I7EO2SOo",
+     "name": "Depot-25 HSR Layout",
+     "name_kn": "ಘಟಕ-25 ಹೆಚ್ಎಸ್ಆರ್ ಬಡಾವಣೆ",
+     "lat": 12.91953,
+     "lon": 77.64293,
+     "offset_s": 4505
+    },
+    {
+     "id": "iNiZYh1g",
+     "name": "14th Main HSR Layout",
+     "name_kn": "14ತ್ ಮೈನ್ ಎಚ್ಎಸ್ಆರ್ ಲೇಔಟ್",
+     "lat": 12.91619,
+     "lon": 77.63521,
+     "offset_s": 4673
+    },
+    {
+     "id": "c4JvQ68b",
+     "name": "SI Apartment HSR Layout",
+     "name_kn": "ಎಸ್‌ ಐ ಅಪಾರ್ಟ್ಮೆಂಟ್ ಎಚ್ಎಸ್ಆರ್ ಲೇಔಟ್",
+     "lat": 12.91668,
+     "lon": 77.6294,
+     "offset_s": 4779
+    },
+    {
+     "id": "qg3wD8Qt",
+     "name": "Central Silk Board",
+     "name_kn": "ಸೆಂಟ್ರಲ್‌ ಸಿಲ್ಕ್‌ ಬೋರ್ಡ್",
+     "lat": 12.91803,
+     "lon": 77.62355,
+     "offset_s": 4950
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,240 @@
+/* SunoDekho. Use scene: a rider at a glary outdoor bus stop, phone clipped to the chest, often
+   low vision or none. Warm near-black ground, signal yellow, one green that means "your bus".
+   Signature move: three signal lamps that only turn green together when two signals agree. */
+
+@font-face { font-family: "Atkinson"; src: url("../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "NotoDeva"; src: url("../fonts/noto-sans-devanagari-devanagari-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "NotoDeva"; src: url("../fonts/noto-sans-devanagari-devanagari-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "NotoKannada"; src: url("../fonts/noto-sans-kannada-kannada-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "NotoKannada"; src: url("../fonts/noto-sans-kannada-kannada-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "NotoTamil"; src: url("../fonts/noto-sans-tamil-tamil-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "NotoTamil"; src: url("../fonts/noto-sans-tamil-tamil-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --ground: #0e0d0b;
+  --ground-2: #191814;
+  --line: #34322b;
+  --ink: #f6f2e6;
+  --ink-2: #c9c3b1;          /* 10.9:1 on ground */
+  --signal: #ffc72c;         /* 12.6:1 on ground */
+  --signal-dim: #4a3d16;
+  --go: #3ddc84;             /* 10.6:1 on ground */
+  --go-deep: #0d3b22;
+  --warn: #ff8a4c;           /* 7.7:1 on ground */
+  --font: "Atkinson", "NotoDeva", "NotoKannada", "NotoTamil", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1.125rem/1.45 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: var(--signal); color: var(--ground); }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }
+* { scrollbar-color: var(--line) transparent; }
+svg { stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+button { font: inherit; color: inherit; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- The phone ---------- */
+.stage { min-height: 100%; }
+.device {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: max(env(safe-area-inset-top), 0.75rem) 1.25rem max(env(safe-area-inset-bottom), 1rem);
+  background: var(--ground);
+  overflow: hidden;
+}
+
+.bar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; min-height: 3rem; }
+.wordmark { font-size: 1.125rem; letter-spacing: -0.01em; color: var(--ink-2); }
+.wordmark b { color: var(--signal); font-weight: 700; }
+.lang {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: 3rem; padding: 0 1rem;
+  background: var(--ground-2); border: 1px solid var(--line); border-radius: 999px;
+  font-weight: 700; cursor: pointer;
+  transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+}
+.lang:hover { border-color: var(--ink-2); }
+.lang:active { background: var(--line); }
+.lang svg { width: 1.25rem; height: 1.25rem; }
+
+.notice {
+  position: relative; z-index: 2;
+  margin: 0.5rem 0 0; padding: 0.625rem 0.875rem;
+  border: 1px solid var(--signal-dim); border-radius: 0.75rem;
+  background: #16130b; color: var(--ink-2);
+  font-size: 0.9375rem; line-height: 1.4;
+}
+.notice strong { color: var(--signal); font-weight: 700; }
+
+/* The whole screen is the button. Content floats above it and lets taps fall through. */
+.screen { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.75rem; padding: 1.5rem 0; }
+.talk {
+  position: absolute; inset: -1rem -1.25rem;
+  z-index: 0; border: 0; background: transparent; cursor: pointer;
+}
+.talk:focus-visible { outline-offset: -6px; border-radius: 1.5rem; }
+.face, .captions { position: relative; z-index: 1; pointer-events: none; }
+
+.face { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+.mic {
+  position: relative; display: grid; place-items: center;
+  width: 7.5rem; height: 7.5rem; border-radius: 50%;
+  background: var(--ground-2); border: 2px solid var(--line);
+  color: var(--signal);
+  transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+.mic svg { width: 3.25rem; height: 3.25rem; stroke-width: 2.2; }
+.mic .ring { position: absolute; inset: -2px; border-radius: 50%; border: 3px solid var(--signal); opacity: 0; }
+.state { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; text-align: center; text-wrap: balance; }
+
+.captions { display: flex; flex-direction: column; gap: 0.75rem; min-height: 9rem; }
+.captions p { margin: 0; text-wrap: pretty; overflow-wrap: anywhere; }
+.heard { font-size: 1.25rem; color: var(--ink-2); }
+.heard:not(:empty)::before { content: "You  "; font-weight: 700; color: var(--ink-2); }
+.said { font-size: 2rem; line-height: 1.25; font-weight: 700; color: var(--ink); }
+
+/* States */
+.screen[data-state="listening"] .mic { border-color: var(--signal); background: #221c09; }
+.screen[data-state="listening"] .ring { animation: pulse 1.6s var(--ease-out) infinite; }
+.screen[data-state="thinking"] .mic { animation: breathe 1.4s ease-in-out infinite; }
+.screen[data-state="speaking"] .mic { border-color: var(--ink-2); }
+.screen[data-state="error"] .mic { border-color: var(--warn); color: var(--warn); }
+.screen[data-state="error"] .said { color: var(--warn); }
+.screen[data-state="confirmed"] .mic { border-color: var(--go); color: var(--go); background: var(--go-deep); }
+.screen[data-state="confirmed"] .said { color: var(--go); }
+
+@keyframes pulse { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes breathe { 50% { transform: scale(0.95); } }
+
+/* The arrival flood: the one authored moment. */
+.device::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(120% 70% at 50% 100%, rgba(61, 220, 132, 0.38), rgba(61, 220, 132, 0) 70%);
+  opacity: 0; transform: translateY(30%);
+}
+.device.arrived::after { animation: flood 2.4s var(--ease-out) forwards; }
+@keyframes flood { 0% { opacity: 0; transform: translateY(30%); } 25% { opacity: 1; transform: translateY(0); } 100% { opacity: 0.55; transform: translateY(0); } }
+
+/* ---------- Trip strip ---------- */
+.trip {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0.875rem 1rem; margin-bottom: 1rem;
+  background: var(--ground-2); border: 1px solid var(--line); border-radius: 1rem;
+}
+.trip[hidden] { display: none; }
+.route {
+  flex: none; padding: 0.375rem 0.75rem; border-radius: 0.5rem;
+  background: var(--signal); color: var(--ground);
+  font-size: 1.5rem; font-weight: 700; letter-spacing: 0.01em; font-variant-numeric: tabular-nums;
+}
+.trip-text { display: flex; flex-direction: column; min-width: 0; }
+.dest { font-weight: 700; font-size: 1.125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { color: var(--ink-2); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- Signal lamps ---------- */
+.lamps { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+.lamp { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; }
+.bulb {
+  display: grid; place-items: center;
+  width: 3.5rem; height: 3.5rem; border-radius: 50%;
+  border: 2px solid var(--line); background: var(--ground-2); color: var(--line);
+  transition: background-color 0.25s var(--ease-out), border-color 0.25s var(--ease-out), color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+.bulb svg { width: 1.6rem; height: 1.6rem; stroke-width: 2; }
+.lamp-name { font-size: 0.9375rem; font-weight: 700; color: var(--ink-2); }
+.lamp.on .bulb { background: var(--signal); border-color: var(--signal); color: var(--ground); box-shadow: 0 4px 18px rgba(255, 199, 44, 0.28); }
+.lamps.agree .lamp.on .bulb { background: var(--go); border-color: var(--go); box-shadow: 0 4px 22px rgba(61, 220, 132, 0.35); }
+
+/* ---------- Typed / braille input ---------- */
+.typed { position: relative; z-index: 2; display: flex; gap: 0.5rem; }
+.typed input {
+  flex: 1; min-width: 0; min-height: 3rem; padding: 0 1rem;
+  background: var(--ground-2); border: 1px solid var(--line); border-radius: 0.75rem;
+  color: var(--ink); font: inherit; font-size: 1rem; caret-color: var(--signal);
+}
+.typed input::placeholder { color: #9b9585; } /* 6.4:1 */
+.typed input:hover { border-color: var(--ink-2); }
+.typed button {
+  display: grid; place-items: center; width: 3rem; min-height: 3rem;
+  background: var(--signal); border: 0; border-radius: 0.75rem; color: var(--ground); cursor: pointer;
+}
+.typed button:disabled { background: var(--line); color: var(--ink-2); cursor: not-allowed; }
+.typed button svg { width: 1.35rem; height: 1.35rem; stroke-width: 2.4; }
+
+/* ---------- Demo view: phone on the left, the stop on the right ---------- */
+body.demo { background: #070706; }
+body.demo .stage {
+  display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 2.5rem;
+  max-width: 1240px; margin: 0 auto; padding: 2rem 2rem 3rem; align-items: start;
+}
+body.demo .device {
+  min-height: 0; height: min(860px, calc(100dvh - 4rem));
+  border: 1px solid var(--line); border-radius: 2.25rem;
+  padding: 1.25rem 1.25rem 1.25rem;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  position: sticky; top: 2rem;
+}
+body.demo .said { font-size: 1.75rem; }
+
+.console { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.console[hidden] { display: none; }
+.console-head h1 { margin: 0 0 0.375rem; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.015em; }
+.console-head p { margin: 0; max-width: 62ch; color: var(--ink-2); }
+.view { position: relative; border-radius: 1.25rem; overflow: hidden; border: 1px solid var(--line); background: #11100d; aspect-ratio: 16 / 7.5; }
+.view video, .view svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.view svg { stroke: none; }
+.clock {
+  position: absolute; left: 1rem; top: 0.875rem; padding: 0.25rem 0.625rem; border-radius: 0.5rem;
+  background: rgba(14, 13, 11, 0.8); color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.console-controls { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.btn {
+  min-height: 3rem; padding: 0 1.25rem; border-radius: 0.75rem; border: 0;
+  background: var(--signal); color: var(--ground); font-weight: 700; cursor: pointer;
+  transition: transform 0.15s var(--ease-out), background-color 0.2s var(--ease-out);
+}
+.btn:hover { background: #ffd35c; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { background: var(--line); color: var(--ink-2); cursor: not-allowed; }
+.source { color: var(--ink-2); font-size: 0.9375rem; }
+
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; max-height: 22rem; overflow-y: auto; }
+.log:empty::before { content: "Set a trip on the phone, then the stop starts playing. Every second the engine's decision appears here."; color: var(--ink-2); }
+.log li {
+  display: grid; grid-template-columns: 3.25rem 5.5rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline;
+  padding: 0.625rem 0.875rem; border-radius: 0.75rem; background: var(--ground-2);
+  font-size: 0.9375rem; animation: rise 0.25s var(--ease-out);
+}
+.log time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.log .tag { font-weight: 700; }
+.log .tag.ear { color: var(--signal); }
+.log .tag.eye { color: #8cc8ff; }
+.log .tag.decide { color: var(--ink); }
+.log .tag.go { color: var(--go); }
+.log .tag.hold { color: var(--warn); }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+
+@media (max-width: 900px) {
+  body.demo .stage { grid-template-columns: 1fr; padding: 1rem; }
+  body.demo .device { position: relative; top: 0; height: 820px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .device.arrived::after { opacity: 0.55; transform: none; }
+}

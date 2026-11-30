@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0d0b">
+  <meta name="description" content="SunoDekho: a voice-first companion that helps blind commuters catch the right BMTC bus.">
+  <title>SunoDekho</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e0d0b'/%3E%3Ccircle cx='10' cy='16' r='4' fill='%23ffc72c'/%3E%3Ccircle cx='22' cy='16' r='4' fill='%233ddc84'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="stage">
+    <div class="device" id="device">
+      <header class="bar">
+        <span class="wordmark" aria-hidden="true">Suno<b>Dekho</b></span>
+        <button class="lang" id="lang" type="button" aria-label="Change language">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2c0 4-2 7-5 8.5M6 9.5c1 2 3 3.5 5.5 4.5M13 21l4.5-10 4.5 10M14.6 17.5h5.8"/></svg>
+          <span id="lang-name">हिंदी</span>
+        </button>
+      </header>
+
+      <p class="notice" id="notice" hidden></p>
+
+      <main class="screen" id="screen" data-state="idle">
+        <button class="talk" id="talk" type="button" aria-describedby="said">
+          <span class="visually-hidden" id="talk-label">Tap to talk</span>
+        </button>
+
+        <div class="face" aria-hidden="true">
+          <div class="mic">
+            <span class="ring"></span>
+            <svg viewBox="0 0 48 48"><rect x="17" y="6" width="14" height="24" rx="7"/><path d="M10 22c0 7.7 6.3 14 14 14s14-6.3 14-14M24 36v7M17 43h14"/></svg>
+          </div>
+          <p class="state" id="state">Tap anywhere to talk</p>
+        </div>
+
+        <section class="captions" aria-label="Conversation">
+          <p class="heard" id="heard"></p>
+          <p class="said" id="said" aria-live="assertive"></p>
+        </section>
+      </main>
+
+      <section class="trip" id="trip" hidden aria-label="Your trip">
+        <span class="route" id="trip-route">500-D</span>
+        <span class="trip-text">
+          <span class="dest" id="trip-dest"></span>
+          <span class="meta" id="trip-meta"></span>
+        </span>
+      </section>
+
+      <section class="lamps" aria-label="Signals" id="lamps">
+        <div class="lamp" data-signal="ear">
+          <span class="bulb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0c0 3-2 3.5-2.5 6.5-.3 1.8-1.6 3-3.3 3a3 3 0 0 1-3-2.6M10 9a2 2 0 0 1 4 0"/></svg></span>
+          <span class="lamp-name">Ear</span>
+        </div>
+        <div class="lamp" data-signal="eye">
+          <span class="bulb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="lamp-name">Eye</span>
+        </div>
+        <div class="lamp" data-signal="eta">
+          <span class="bulb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+          <span class="lamp-name">ETA</span>
+        </div>
+      </section>
+
+      <form class="typed" id="typed" autocomplete="off">
+        <label for="typed-input" class="visually-hidden">Type or use a braille keyboard instead of speaking</label>
+        <input id="typed-input" type="text" placeholder="Type or braille instead of speaking" enterkeyhint="send">
+        <button type="submit" aria-label="Send">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <aside class="console" id="console" hidden aria-label="Demo view">
+      <div class="console-head">
+        <h1>Marathahalli Multiplex, 8:42 am</h1>
+        <p>What SunoDekho's camera and microphone are getting at the stop, and what the confidence engine decides each second.</p>
+      </div>
+      <div class="view" id="view">
+        <video id="video" muted playsinline preload="auto" hidden></video>
+        <svg id="scene-svg" viewBox="0 0 640 300" role="img" aria-label="Simulated view from the rider's chest camera"></svg>
+        <span class="clock" id="scene-clock">0:00</span>
+      </div>
+      <div class="console-controls">
+        <button type="button" class="btn" id="scene-play">Play the stop</button>
+        <span class="source" id="eye-source"></span>
+      </div>
+      <ol class="log" id="log" aria-live="polite"></ol>
+    </aside>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
