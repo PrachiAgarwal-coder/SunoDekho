@@ -99,6 +99,8 @@ docker compose up --build
 - **Eye**: the route number *and* direction were read off the bus board, majority vote over 3 frames.
 - **ETA**: the timetable says the bus is due within 2 minutes.
 
+The Eye is required. The Ear and the ETA can each support it, but even both together cannot confirm a bus the Eye has not read. The ETA counts only in the demo, where the arrival time is simulated. At a live stop no live BMTC feed exists, so the two signals are always the **Eye and the Ear**.
+
 A bus is "yours" only when the Eye matches route and direction **and** at least one other signal agrees. Everything else gets a specific short sentence or silence:
 
 | What the camera sees | What SunoDekho says |
@@ -110,6 +112,12 @@ A bus is "yours" only when the Eye matches route and direction **and** at least 
 | Board unreadable for 2 frames | "A bus is coming, I can't read it yet. Wait." |
 | Another route while the Ear expects yours | "This is 201-G. 500-D isn't here yet." |
 | A bus arriving or leaving (fewer than 2 matching frames) | Nothing yet |
+
+**When the signals disagree, the Eye wins and the bus is not confirmed.** If the announcement says 500-D but the board reads 201-G, the rider hears that this is 201-G and that 500-D isn't here yet. An announcement counts for 5 minutes after it is heard.
+
+**Known gaps**
+- If the board gives the route number but no destination, the direction check is skipped, and the bus can be confirmed on the number plus one other signal. It could then be the right route going the wrong way.
+- The Ear hears that a route was announced, not which direction it is going or which bus was meant. Agreement is evidence, not proof, which is why SunoDekho never says a bus is safe to board.
 
 ## Real BMTC data
 
@@ -169,8 +177,20 @@ tests/           pytest suite for the parts that decide what a rider hears
 
 ```bash
 pip install -r requirements.txt -r requirements-dev.txt
-pytest -q
+python -m pytest -q
 ```
+
+All 55 tests pass (checked on 1 January 2027 with Python 3.13). They are automated checks of the decision code, mostly unit tests, and run in about a second with no API keys. pytest counts each example phrase as one test, so the 55 come from 26 test functions:
+
+| What is tested | Tests |
+|---|---|
+| Understanding phrases: 13 route-number phrases, 12 rider intents and 7 place names, in several languages and scripts | 32 |
+| The confidence engine: when a bus is confirmed, refused or left unspoken | 7 |
+| Route, stop and language rules | 5 |
+| API endpoints, called in-process: understanding a request, GPS and stop lookup, app install, missing keys | 9 |
+| The companion: its proposed actions are checked against BMTC data, and its replies are parsed safely | 2 |
+
+**What the tests do not show.** They feed the confidence engine hand-written board readings, so they check its rules and not how well the camera or microphone works. No test calls the real speech, language or vision models. This repository has no measurement of how often boards are read correctly, how often announcements are heard correctly, or how often the right bus is confirmed at a real stop, and no record of a trial with blind commuters.
 
 ## Built with
 
